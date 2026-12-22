@@ -1,0 +1,94 @@
+<% content_for :title, "Jobs and Internships | NEXORA Careers" %>
+<div class="careers-page" data-controller="career-filter">
+  <section class="careers-hero">
+    <div class="careers-shell">
+      <div class="careers-hero__top">
+        <div>
+          <p class="careers-kicker">Careers</p>
+          <h1>Jobs and Internships</h1>
+          <p class="careers-hero__lead">Find opportunities to build real-world experience and take your next step.</p>
+        </div>
+        <div class="careers-hero__actions">
+          <%= link_to career_applications_path, class: "careers-button careers-button--light" do %>
+            <span aria-hidden="true">▤</span> My applications
+          <% end %>
+          <%= link_to new_career_posting_path, class: "careers-button careers-button--primary" do %>
+            <span aria-hidden="true">+</span> Post a job
+          <% end %>
+        </div>
+      </div>
+
+      <div class="careers-filters">
+        <label class="careers-search">
+          <span class="careers-visually-hidden">Search by role, company, or skills</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input type="search" placeholder="Search by role, company or skills..." autocomplete="off" data-career-filter-target="search" data-action="input->career-filter#filter">
+        </label>
+        <label class="careers-select">
+          <span class="careers-visually-hidden">Filter by role type</span>
+          <select data-career-filter-target="type" data-action="change->career-filter#filter">
+            <option value="all">All types</option>
+            <option value="internship">Internship</option>
+            <option value="full-time">Full-time</option>
+            <option value="part-time">Part-time</option>
+            <option value="contract">Contract</option>
+          </select>
+        </label>
+        <label class="careers-select">
+          <span class="careers-visually-hidden">Filter by skill</span>
+          <select data-career-filter-target="skill" data-action="change->career-filter#filter">
+            <option value="all">Any skill</option>
+            <option value="social media">Social media</option>
+            <option value="content writing">Content writing</option>
+            <option value="community">Community</option>
+          </select>
+        </label>
+        <label class="careers-select careers-select--sort">
+          <span class="careers-visually-hidden">Sort job listings</span>
+          <select data-career-filter-target="sort" data-action="change->career-filter#sort">
+            <option value="closing">Closing soonest</option>
+            <option value="newest">Newest</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="careers-count" aria-live="polite"><span data-career-filter-target="count">1</span> ROLE OPEN <span class="careers-count__demo">DEMO LISTING</span></p>
+
+      <div class="careers-grid">
+        <article class="career-card" data-career-filter-target="job" data-type="<%= @job[:type].parameterize %>" data-skills="<%= @job[:skills].map(&:downcase).join('|') %>" data-search="<%= [@job[:title], @job[:company], @job[:skills].join(' ')].join(' ').downcase %>" data-closing="0" data-newest="0">
+          <div class="career-card__content">
+            <div class="career-card__heading">
+              <span class="career-company-mark" aria-hidden="true">N</span>
+              <div>
+                <h2><%= @job[:title] %></h2>
+                <p><%= @job[:company] %></p>
+              </div>
+            </div>
+            <div class="career-card__tags">
+              <span class="career-tag career-tag--type"><%= @job[:type] %></span>
+              <span class="career-tag"><%= @job[:work_type] %></span>
+              <span class="career-tag career-tag--demo">Sample role</span>
+            </div>
+            <dl class="career-card__facts">
+              <div><dt>Duration</dt><dd><%= @job[:duration] %></dd></div>
+              <div><dt>Stipend</dt><dd><%= @job[:stipend] %> / <%= @job[:period] %></dd></div>
+              <div><dt>Deadline</dt><dd><%= @job[:deadline] %></dd></div>
+            </dl>
+          </div>
+          <div class="career-card__actions">
+            <%= link_to "Details", career_path(@job[:id]), class: "careers-button careers-button--light" %>
+            <button type="button" class="careers-button careers-button--primary" disabled title="This sample listing is not accepting applications">Apply now</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="careers-empty" data-career-filter-target="empty" hidden>
+        <h2>No matching roles</h2>
+        <p>Try a different search or update your filters.</p>
+      </div>
+    </div>
+  </section>
+</div>

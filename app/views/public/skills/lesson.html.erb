@@ -1,0 +1,129 @@
+<% content_for :title, "#{@lesson[:title]} | Portfolio | NEXORA Skills" %>
+<div class="skills-page skills-lesson-page" data-controller="skill-lesson">
+  <div class="skills-shell skill-lesson-layout">
+    <aside class="skill-lesson-sidebar" aria-label="Portfolio lesson navigation">
+      <%= link_to "← Skills", skills_path, class: "skill-lesson-sidebar__back" %>
+      <div class="skill-lesson-sidebar__track">
+        <span class="skill-detail__icon" aria-hidden="true">PF</span>
+        <div><span class="skills-eyebrow">Learning track</span><strong>Portfolio</strong></div>
+      </div>
+      <p class="skill-lesson-sidebar__progress">Preview progress <span>·</span> not saved</p>
+      <ol>
+        <% @lessons.each do |lesson| %>
+          <li class="<%= "is-current" if lesson[:number] == @lesson[:number] %>">
+            <%= link_to skill_lesson_path(@skill[:slug], lesson[:number]) do %>
+              <span class="skill-lesson-sidebar__number"><%= lesson[:number] %></span>
+              <span><strong><%= lesson[:title] %></strong><small><%= lesson[:duration] %> min</small></span>
+            <% end %>
+          </li>
+        <% end %>
+        <li class="skill-lesson-sidebar__locked"><span class="skill-lesson-sidebar__number">✓</span><span><strong>Quick check</strong><small>2 questions</small></span></li>
+        <li class="skill-lesson-sidebar__locked"><span class="skill-lesson-sidebar__number">GH</span><span><strong>Hand in the task</strong><small>Project proof</small></span></li>
+      </ol>
+      <p class="skill-lesson-sidebar__reward">+100 XP skill reward <span>· preview only</span></p>
+    </aside>
+
+    <section class="skill-lesson-content" aria-labelledby="skill-lesson-title">
+      <div class="skill-lesson-content__topline">
+        <span>Lesson <%= @lesson[:number] %> of <%= @lessons.length %></span>
+        <span><%= @lesson[:duration] %> min <span aria-hidden="true">·</span> +10 XP preview</span>
+      </div>
+      <p class="skills-eyebrow">Portfolio</p>
+      <h1 id="skill-lesson-title"><%= @lesson[:title] %></h1>
+      <p class="skill-lesson-intro"><%= @lesson[:intro] %></p>
+      <div class="skill-lesson-reward-note">Preview lesson. Your checklist, quiz answers, and points reset when you leave.</div>
+
+      <section class="skill-lesson-focus" aria-labelledby="lesson-focus-title">
+        <p class="skill-lesson-kicker">⏱ Quick focus</p>
+        <h2 id="lesson-focus-title">In about <%= @lesson[:duration] %> minutes</h2>
+        <ul>
+          <% @lesson[:focus].each do |item| %><li><%= item %></li><% end %>
+        </ul>
+      </section>
+
+      <section class="skill-lesson-keypoint" aria-labelledby="lesson-keypoint-title">
+        <p class="skill-lesson-kicker">✦ Key point</p>
+        <h2 id="lesson-keypoint-title"><%= @lesson[:key_point] %></h2>
+        <p><%= @lesson[:key_detail] %></p>
+      </section>
+
+      <section class="skill-lesson-section" aria-labelledby="lesson-examples-title">
+        <p class="skill-lesson-kicker">What to choose</p>
+        <h2 id="lesson-examples-title">Start with something already built.</h2>
+        <p>Choose a project you can explain and show. You do not need a brand-new idea to make a strong portfolio piece.</p>
+        <ul class="skill-example-list">
+          <% @lesson[:examples].each do |example| %><li><%= example %></li><% end %>
+        </ul>
+      </section>
+
+      <section class="skill-lesson-checklist" aria-labelledby="lesson-checklist-title">
+        <p class="skill-lesson-kicker">◎ Use this filter</p>
+        <h2 id="lesson-checklist-title">Do this now</h2>
+        <p>These are reminders, not a score. Tick them as you work through your project.</p>
+        <div class="skill-checklist-items">
+          <% @lesson[:checklist].each_with_index do |item, index| %>
+            <label>
+              <input type="checkbox" data-action="change->skill-lesson#updateChecklist">
+              <span class="skill-checklist-items__number"><%= index + 1 %></span>
+              <span><%= item %></span>
+            </label>
+          <% end %>
+        </div>
+        <p class="skill-checklist-count" aria-live="polite" data-skill-lesson-target="checklistCount">0 of <%= @lesson[:checklist].length %> checked</p>
+      </section>
+
+      <section class="skill-lesson-warning" aria-labelledby="lesson-mistake-title">
+        <p class="skill-lesson-kicker">⚠ Common mistake</p>
+        <h2 id="lesson-mistake-title"><%= @lesson[:mistake] %></h2>
+        <p><%= @lesson[:mistake_detail] %></p>
+      </section>
+
+      <section class="skill-lesson-example" aria-labelledby="lesson-template-title">
+        <div class="skill-lesson-example__heading">
+          <div><p class="skill-lesson-kicker">Example</p><h2 id="lesson-template-title">A template to get started</h2></div>
+          <button type="button" data-action="click->skill-lesson#copyTemplate">Copy</button>
+        </div>
+        <pre data-skill-lesson-target="template"><code><%= @lesson[:template] %></code></pre>
+        <p class="skill-copy-status" aria-live="polite" data-skill-lesson-target="copyStatus"></p>
+      </section>
+
+      <section class="skill-lesson-tip">
+        <p class="skill-lesson-kicker">✧ Tip</p>
+        <strong>Make it clear.</strong>
+        <p>Use plain language. A reviewer should understand what it does and why it matters without needing to guess.</p>
+      </section>
+
+      <section class="skill-quick-check" id="quick-check" aria-labelledby="quick-check-title">
+        <div class="skill-quick-check__heading">
+          <div><p class="skill-lesson-kicker">⚡ Quick check</p><h2 id="quick-check-title">Check what you learned</h2></div>
+          <span data-skill-lesson-target="quizScore">0 of <%= @lesson[:questions].length %> correct</span>
+        </div>
+        <% @lesson[:questions].each_with_index do |question, question_index| %>
+          <fieldset class="skill-quiz-question" data-skill-lesson-target="question" data-correct="<%= question[:correct] %>" data-explanation="<%= question[:explanation] %>">
+            <legend><%= question_index + 1 %>. <%= question[:prompt] %></legend>
+            <div class="skill-quiz-options">
+              <% question[:options].each_with_index do |option, option_index| %>
+                <button type="button" data-answer="<%= option_index %>" data-action="click->skill-lesson#answer"><span><%= ("A".ord + option_index).chr %></span><%= option %></button>
+              <% end %>
+            </div>
+            <p class="skill-quiz-feedback" aria-live="polite"></p>
+          </fieldset>
+        <% end %>
+        <p class="skill-quick-check__note">This practice check does not certify the skill or save a score.</p>
+      </section>
+
+      <nav class="skill-lesson-navigation" aria-label="Lesson navigation">
+        <% if @previous_lesson %>
+          <%= link_to "← #{@previous_lesson[:title]}", skill_lesson_path(@skill[:slug], @previous_lesson[:number]), class: "skill-action skill-action--quiet" %>
+        <% else %>
+          <%= link_to "Back to Portfolio track", skill_path(@skill[:slug]), class: "skill-action skill-action--quiet" %>
+        <% end %>
+        <% if @next_lesson %>
+          <%= link_to "Next lesson →", skill_lesson_path(@skill[:slug], @next_lesson[:number]), class: "skill-action skill-action--primary" %>
+        <% else %>
+          <%= link_to "See the full path", skill_path(@skill[:slug]), class: "skill-action skill-action--primary" %>
+        <% end %>
+      </nav>
+    </section>
+  </div>
+</div>

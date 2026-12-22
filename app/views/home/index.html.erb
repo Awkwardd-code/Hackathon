@@ -1,0 +1,580 @@
+<% content_for :title, "NEXORA | Find your next big idea" %>
+<div class="home">
+  <section class="home-hero" aria-labelledby="home-hero-title">
+    <div class="home-hero__copy" data-controller="home-audience" data-action="keydown->home-audience#navigate">
+      <p class="home-eyebrow"><span aria-hidden="true"></span> Ideas are better when they're built together</p>
+
+      <div class="home-audience" role="tablist" aria-label="Choose your path">
+        <button
+          class="home-audience__tab"
+          id="audience-builders"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="home-audience-panel"
+          tabindex="0"
+          data-home-audience-target="button"
+          data-action="click->home-audience#select"
+          data-heading="Make your next big idea happen."
+          data-description="Discover a challenge, meet your people, and turn a spark of curiosity into something real."
+        >Builders</button>
+        <button
+          class="home-audience__tab"
+          id="audience-students"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="home-audience-panel"
+          tabindex="-1"
+          data-home-audience-target="button"
+          data-action="click->home-audience#select"
+          data-heading="Your next big idea starts here."
+          data-description="Learn by doing, find teammates, and bring your ideas out of the classroom."
+        >Students</button>
+        <button
+          class="home-audience__tab"
+          id="audience-startups"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="home-audience-panel"
+          tabindex="-1"
+          data-home-audience-target="button"
+          data-action="click->home-audience#select"
+          data-heading="Move from bold idea to first prototype."
+          data-description="Explore a new direction, find collaborators, and learn by building around real-world challenges."
+        >Startups</button>
+        <button
+          class="home-audience__tab"
+          id="audience-organizers"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="home-audience-panel"
+          tabindex="-1"
+          data-home-audience-target="button"
+          data-action="click->home-audience#select"
+          data-heading="Bring curious minds around a challenge."
+          data-description="Create a space where teams can experiment, collaborate, and share what they learn."
+        >Organizers</button>
+      </div>
+
+      <div class="home-hero__message" id="home-audience-panel" role="tabpanel" aria-labelledby="audience-builders" tabindex="0" data-home-audience-target="panel">
+        <h1 id="home-hero-title" data-home-audience-target="heading">Make your next big idea happen.</h1>
+        <p data-home-audience-target="description">Discover a challenge, meet your people, and turn a spark of curiosity into something real.</p>
+      </div>
+
+      <div class="home-hero__actions">
+        <%= link_to hackathons_path, class: "home-button home-button--primary" do %>
+          Explore hackathons <span aria-hidden="true">&rarr;</span>
+        <% end %>
+        <%= link_to organizations_path, class: "home-button home-button--secondary" do %>
+          For organizations
+        <% end %>
+      </div>
+
+      <p class="home-hero__note">Start curious. Leave with something real.</p>
+    </div>
+
+    <figure class="home-hero__visual">
+      <%= image_tag "home/hero-team.jpg",
+        alt: "A small team working together around a table",
+        fetchpriority: "high" %>
+      <figcaption class="home-hero__caption">
+        <span class="home-hero__caption-mark" aria-hidden="true">N</span>
+        <span><strong>Think together.</strong><br>Build what comes next.</span>
+      </figcaption>
+      <span class="home-hero__image-index" aria-hidden="true">01 / MAKE IT REAL</span>
+    </figure>
+  </section>
+
+  <section class="home-paths" aria-labelledby="home-paths-title">
+    <div class="home-paths__inner">
+      <div class="home-paths__intro">
+        <p class="home-kicker">Choose your path</p>
+        <h2 id="home-paths-title">Room for every kind of curious.</h2>
+      </div>
+      <ul class="home-paths__list">
+        <li>
+          <%= link_to skills_path, class: "home-path-card" do %>
+            <%= image_tag "home/build-together.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>Builders</span>
+            <span class="home-path-card__arrow" aria-hidden="true">&rarr;</span>
+          <% end %>
+        </li>
+        <li>
+          <%= link_to hackathons_path, class: "home-path-card" do %>
+            <%= image_tag "home/team-planning.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>Students</span>
+            <span class="home-path-card__arrow" aria-hidden="true">&rarr;</span>
+          <% end %>
+        </li>
+        <li>
+          <%= link_to growth_path, class: "home-path-card" do %>
+            <%= image_tag "home/workshop.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>Startups</span>
+            <span class="home-path-card__arrow" aria-hidden="true">&rarr;</span>
+          <% end %>
+        </li>
+        <li>
+          <%= link_to organizations_path, class: "home-path-card" do %>
+            <%= image_tag "home/present-ideas.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>Organizers</span>
+            <span class="home-path-card__arrow" aria-hidden="true">&rarr;</span>
+          <% end %>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="home-steps" id="how-it-works" aria-labelledby="home-steps-title">
+    <div class="home-section-shell">
+      <div class="home-steps__intro">
+        <div class="home-steps__intro-copy">
+          <p class="home-kicker">A simple way forward</p>
+          <h2 id="home-steps-title">From first thought to something you can share.</h2>
+        </div>
+        <p class="home-steps__lead">Make progress one small step at a time, with people and tools to help you keep moving.</p>
+      </div>
+      <ol class="home-steps__list">
+        <li>
+          <div class="home-steps__image">
+            <%= image_tag "home/present-ideas.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>01 / DISCOVER</span>
+          </div>
+          <div class="home-steps__body">
+            <h3>Discover</h3>
+            <p>Find a challenge that makes you want to get started.</p>
+          </div>
+        </li>
+        <li>
+          <div class="home-steps__image">
+            <%= image_tag "home/build-together.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>02 / TEAM UP</span>
+          </div>
+          <div class="home-steps__body">
+            <h3>Team up</h3>
+            <p>Bring different skills and perspectives to the table.</p>
+          </div>
+        </li>
+        <li>
+          <div class="home-steps__image">
+            <%= image_tag "home/team-planning.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>03 / MAKE</span>
+          </div>
+          <div class="home-steps__body">
+            <h3>Make</h3>
+            <p>Turn your early idea into a prototype you can try.</p>
+          </div>
+        </li>
+        <li>
+          <div class="home-steps__image">
+            <%= image_tag "home/workshop.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span>04 / SHARE</span>
+          </div>
+          <div class="home-steps__body">
+            <h3>Share</h3>
+            <p>Show your work, learn from feedback, and keep growing.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="home-discover" aria-labelledby="home-discover-title">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">Find your starting point</p>
+          <h2 id="home-discover-title">A good idea deserves a way forward.</h2>
+        </div>
+        <%= link_to hackathons_path, class: "home-text-link" do %>
+          Explore hackathons <span aria-hidden="true">&rarr;</span>
+        <% end %>
+      </div>
+
+      <div class="home-discover__grid">
+        <article class="home-discover-card">
+          <%= link_to hackathons_path, class: "home-discover-card__link" do %>
+            <div class="home-discover-card__image">
+              <%= image_tag "home/build-together.jpg", alt: "Teammates sharing ideas around a laptop", loading: "lazy", decoding: "async" %>
+              <span>01 / DISCOVER</span>
+            </div>
+            <div class="home-discover-card__body">
+              <h3>Take on a challenge</h3>
+              <p>Find a prompt that gives your curiosity somewhere to go.</p>
+              <span class="home-discover-card__arrow" aria-hidden="true">&rarr;</span>
+            </div>
+          <% end %>
+        </article>
+
+        <article class="home-discover-card">
+          <%= link_to hackathons_path, class: "home-discover-card__link" do %>
+            <div class="home-discover-card__image">
+              <%= image_tag "home/team-planning.jpg", alt: "A team collaborating on a software project", loading: "lazy", decoding: "async" %>
+              <span>02 / COLLABORATE</span>
+            </div>
+            <div class="home-discover-card__body">
+              <h3>Make it with a team</h3>
+              <p>Build alongside people who bring a fresh point of view.</p>
+              <span class="home-discover-card__arrow" aria-hidden="true">&rarr;</span>
+            </div>
+          <% end %>
+        </article>
+
+        <article class="home-discover-card">
+          <%= link_to growth_path, class: "home-discover-card__link" do %>
+            <div class="home-discover-card__image">
+              <%= image_tag "home/present-ideas.jpg", alt: "A microphone on a stage with an event audience in the background", loading: "lazy", decoding: "async" %>
+              <span>03 / SHARE</span>
+            </div>
+            <div class="home-discover-card__body">
+              <h3>Show what you made</h3>
+              <p>Share your progress, gather feedback, and find your next step.</p>
+              <span class="home-discover-card__arrow" aria-hidden="true">&rarr;</span>
+            </div>
+          <% end %>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-community" aria-labelledby="home-community-title">
+    <div class="home-community__visual">
+      <%= image_tag "home/workshop.jpg", alt: "People exchanging ideas in a collaborative workshop", loading: "lazy", decoding: "async" %>
+    </div>
+    <div class="home-community__copy">
+      <p class="home-kicker">Better things happen together</p>
+      <h2 id="home-community-title">Your next big thing doesn't have to start big.</h2>
+      <p>Start with a question. Find a challenge, bring your perspective, and make something with people who are just as curious as you are.</p>
+      <%= link_to hackathons_path, class: "home-button home-button--primary" do %>
+        Find your first challenge <span aria-hidden="true">&rarr;</span>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="home-voices" aria-labelledby="home-voices-title">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">Voices</p>
+          <h2 id="home-voices-title">Good ideas grow when we share them.</h2>
+        </div>
+        <p class="home-voices__lead">Different paths, fresh perspectives, and a community making room for what comes next.</p>
+      </div>
+
+      <article class="home-voices__feature">
+        <%= image_tag "home/present-ideas.jpg", alt: "", loading: "lazy", decoding: "async" %>
+        <div class="home-voices__feature-copy">
+          <p class="home-voices__label">The NEXORA perspective</p>
+          <blockquote>“The best ideas aren't built alone. They grow when people share what they know and make space for a new point of view.”</blockquote>
+          <p class="home-voices__source">A note for every curious builder</p>
+        </div>
+      </article>
+
+      <div class="home-voices__grid">
+        <article class="home-voice-card">
+          <%= image_tag "home/build-together.jpg", alt: "Teammates working through an idea together", loading: "lazy", decoding: "async" %>
+          <div>
+            <p class="home-voice-card__label">Start with curiosity</p>
+            <h3>You don't need a perfect plan to begin.</h3>
+            <p>Find a question worth exploring, then take the first small step.</p>
+          </div>
+        </article>
+        <article class="home-voice-card">
+          <%= image_tag "home/team-planning.jpg", alt: "A team learning and building side by side", loading: "lazy", decoding: "async" %>
+          <div>
+            <p class="home-voice-card__label">Build together</p>
+            <h3>A new perspective can change everything.</h3>
+            <p>Bring your skills to the table and learn from the people around you.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-journal" aria-labelledby="home-journal-title">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">Ideas in motion</p>
+          <h2 id="home-journal-title">A little inspiration for your next big thing.</h2>
+        </div>
+        <%= link_to hackathons_path, class: "home-text-link" do %>
+          Explore hackathons <span aria-hidden="true">&rarr;</span>
+        <% end %>
+      </div>
+
+      <div class="home-journal__grid">
+        <article class="home-journal-card">
+          <%= link_to hackathons_path, class: "home-journal-card__link" do %>
+            <div class="home-journal-card__image">
+              <%= image_tag "home/hero-team.jpg", alt: "A team thinking through a shared challenge", loading: "lazy", decoding: "async" %>
+            </div>
+            <div class="home-journal-card__body">
+              <p class="home-journal-card__category">Find your starting point</p>
+              <h3>Choose a challenge that makes you curious.</h3>
+              <span class="home-journal-card__arrow" aria-hidden="true">&rarr;</span>
+            </div>
+          <% end %>
+        </article>
+        <article class="home-journal-card">
+          <%= link_to skills_path, class: "home-journal-card__link" do %>
+            <div class="home-journal-card__image">
+              <%= image_tag "home/team-planning.jpg", alt: "Teammates learning together at a laptop", loading: "lazy", decoding: "async" %>
+            </div>
+            <div class="home-journal-card__body">
+              <p class="home-journal-card__category">Learn by making</p>
+              <h3>Build your skills one experiment at a time.</h3>
+              <span class="home-journal-card__arrow" aria-hidden="true">&rarr;</span>
+            </div>
+          <% end %>
+        </article>
+        <article class="home-journal-card">
+          <%= link_to growth_path, class: "home-journal-card__link" do %>
+            <div class="home-journal-card__image">
+              <%= image_tag "home/workshop.jpg", alt: "People exchanging ideas around a table", loading: "lazy", decoding: "async" %>
+            </div>
+            <div class="home-journal-card__body">
+              <p class="home-journal-card__category">Share what you learn</p>
+              <h3>Make room for feedback as your idea takes shape.</h3>
+              <span class="home-journal-card__arrow" aria-hidden="true">&rarr;</span>
+            </div>
+          <% end %>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-videos" aria-labelledby="home-videos-title">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">Watch our journey</p>
+          <h2 id="home-videos-title">From one campus to a nationwide movement.</h2>
+          <p class="home-videos__lead">Experience the highlights, stories, and moments that make hackathons unforgettable.</p>
+        </div>
+      </div>
+
+      <div class="home-videos__grid">
+        <% [
+          ["HackIndia 2024 Highlights", "home/present-ideas.jpg", "A team presenting their ideas on stage"],
+          ["Spark 6 Hackathon Highlights", "home/workshop.jpg", "Hackathon participants sharing ideas together"],
+          ["Team Genesis at HackIndia", "home/team-planning.jpg", "A team collaborating around a laptop"],
+          ["Team Phoenix at HackIndia", "home/build-together.jpg", "Teammates building a project together"]
+        ].each do |title, image, alt| %>
+          <% video_search_url = "https://www.youtube.com/results?search_query=#{ERB::Util.url_encode(title)}" %>
+          <%= link_to video_search_url,
+            class: "home-video-card",
+            target: "_blank",
+            rel: "noopener noreferrer",
+            aria: { label: "Search YouTube for #{title} (opens in a new tab)" } do %>
+            <span class="home-video-card__poster">
+              <%= image_tag image, alt: "", loading: "lazy", decoding: "async" %>
+              <span class="home-video-card__play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.8c0-.7.8-1.1 1.4-.7l10 6.2a.8.8 0 0 1 0 1.4l-10 6.2c-.6.4-1.4 0-1.4-.7V5.8Z"/></svg>
+              </span>
+            </span>
+            <span class="home-video-card__title"><%= title %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-press" aria-labelledby="home-press-title" data-controller="press-carousel">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">Community stories</p>
+          <h2 id="home-press-title">In the spotlight</h2>
+          <p class="home-press__lead">A closer look at the people, ideas, and moments that make building together matter.</p>
+        </div>
+      </div>
+
+      <% press_stories = [
+        ["Ideas take shape when teams build together", "People / Collaboration", "home/team-planning.jpg", "A team learning and building side by side.", "Big ideas rarely arrive fully formed. They grow through questions, shared skills, and the willingness to try something new."],
+        ["A fresh perspective can change the whole project", "People / Perspectives", "home/build-together.jpg", "Teammates sharing ideas around a laptop.", "Different experiences help teams see new possibilities and turn an early thought into something they can test."],
+        ["From first sketch to something worth sharing", "Making / The process", "home/hero-team.jpg", "A group collaborating at their laptops.", "Start small, keep experimenting, and let each new lesson make the next step a little clearer."],
+        ["Curiosity is a great place to start", "Ideas / Getting started", "home/present-ideas.jpg", "A microphone in front of an event audience.", "A good question can bring people together. The answers come from exploring, making, and learning as a team."],
+        ["Make room for ideas to travel further", "Community / Share what you learn", "home/workshop.jpg", "People exchanging ideas in a workshop.", "Sharing progress invites new feedback, new collaborators, and new directions for what you might build next."]
+      ]
+      press_decks = [press_stories.first(4), [press_stories[4], press_stories[2], press_stories[0], press_stories[1]]] %>
+      <div class="press-carousel" aria-label="Community story highlights">
+        <% press_decks.each_with_index do |deck, deck_index| %>
+          <div class="press-carousel__deck<%= " press-carousel__deck--bottom" if deck_index.odd? %>" role="group" aria-label="Community stories, row <%= deck_index + 1 %> of 2">
+            <div class="press-carousel__track<%= " press-carousel__track--reverse" if deck_index.odd? %>">
+              <% 2.times do |copy_index| %>
+                <div class="press-carousel__group" aria-hidden="<%= copy_index.positive? %>">
+                  <% deck.each_with_index do |story, story_index| %>
+                    <%= render "press_story", story: story, index: story_index, decorative: copy_index.positive? %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <dialog
+      class="press-dialog"
+      aria-label="Community story"
+      data-press-carousel-target="dialog"
+      data-action="keydown.esc->press-carousel#closeOnEscape click->press-carousel#backdrop close->press-carousel#clearModal"
+    >
+      <button class="press-dialog__close" type="button" aria-label="Close story" data-press-carousel-target="closeButton" data-action="click->press-carousel#closeModal">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <div class="press-dialog__content" data-press-carousel-target="modalContent"></div>
+    </dialog>
+  </section>
+
+  <section class="home-gallery" aria-labelledby="home-gallery-title">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">On the ground</p>
+          <h2 id="home-gallery-title">A glimpse of what building together feels like.</h2>
+        </div>
+        <p class="home-gallery__lead">From the first sketch to the final share-out, every step is better with a team.</p>
+      </div>
+      <div class="home-gallery__grid">
+        <div class="home-gallery__column">
+          <figure class="home-gallery__image">
+            <%= image_tag "home/team-planning.jpg", alt: "A small team discussing a project around a table", loading: "lazy", decoding: "async" %>
+            <figcaption>Plan together</figcaption>
+          </figure>
+          <figure class="home-gallery__image">
+            <%= image_tag "home/hero-team.jpg", alt: "A group collaborating at their laptops", loading: "lazy", decoding: "async" %>
+            <figcaption>Find your focus</figcaption>
+          </figure>
+        </div>
+        <div class="home-gallery__column">
+          <figure class="home-gallery__image">
+            <%= image_tag "home/build-together.jpg", alt: "Teammates sharing ideas around a laptop", loading: "lazy", decoding: "async" %>
+            <figcaption>Make it real</figcaption>
+          </figure>
+          <figure class="home-gallery__image">
+            <%= image_tag "home/workshop.jpg", alt: "A group trading ideas in a workshop", loading: "lazy", decoding: "async" %>
+            <figcaption>Learn from others</figcaption>
+          </figure>
+        </div>
+        <div class="home-gallery__column home-gallery__column--feature">
+          <figure class="home-gallery__image">
+            <%= image_tag "home/present-ideas.jpg", alt: "A microphone in front of an event audience", loading: "lazy", decoding: "async" %>
+            <figcaption>Share your work</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-keynotes" aria-labelledby="home-keynotes-title">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">On stage</p>
+          <h2 id="home-keynotes-title">Perspectives to take into your next build.</h2>
+        </div>
+        <p class="home-keynotes__lead">Big ideas start conversations. Here are a few worth bringing to the table.</p>
+      </div>
+      <div class="home-keynotes__grid">
+        <article class="home-keynote-card">
+          <%= image_tag "home/present-ideas.jpg", alt: "", loading: "lazy", decoding: "async" %>
+          <div class="home-keynote-card__copy">
+            <p>01 / START WITH WHY</p>
+            <h3>Build for a real need.</h3>
+          </div>
+        </article>
+        <article class="home-keynote-card">
+          <%= image_tag "home/team-planning.jpg", alt: "", loading: "lazy", decoding: "async" %>
+          <div class="home-keynote-card__copy">
+            <p>02 / THINK TOGETHER</p>
+            <h3>Make space for new perspectives.</h3>
+          </div>
+        </article>
+        <article class="home-keynote-card">
+          <%= image_tag "home/workshop.jpg", alt: "", loading: "lazy", decoding: "async" %>
+          <div class="home-keynote-card__copy">
+            <p>03 / SHARE WHAT YOU LEARN</p>
+            <h3>Let your next idea travel further.</h3>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-resources" aria-labelledby="home-resources-title">
+    <div class="home-section-shell">
+      <div class="home-section-heading">
+        <div>
+          <p class="home-kicker">Keep your momentum</p>
+          <h2 id="home-resources-title">There's more than one way to move forward.</h2>
+        </div>
+        <p class="home-resources__lead">Find fresh challenges, practical skills, and people ready to build what's next.</p>
+      </div>
+      <div class="home-resources__grid">
+        <%= link_to hackathons_path, class: "home-resource" do %>
+          <span class="home-resource__visual">
+            <%= image_tag "home/hero-team.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span class="home-resource__index">01</span>
+          </span>
+          <span class="home-resource__content">
+            <span><strong>Explore challenges</strong><small>Find a hackathon that sparks an idea.</small></span>
+            <span class="home-resource__arrow" aria-hidden="true">&rarr;</span>
+          </span>
+        <% end %>
+        <%= link_to skills_path, class: "home-resource" do %>
+          <span class="home-resource__visual">
+            <%= image_tag "home/team-planning.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span class="home-resource__index">02</span>
+          </span>
+          <span class="home-resource__content">
+            <span><strong>Build your skills</strong><small>Learn by making, testing, and sharing.</small></span>
+            <span class="home-resource__arrow" aria-hidden="true">&rarr;</span>
+          </span>
+        <% end %>
+        <%= link_to organizations_path, class: "home-resource" do %>
+          <span class="home-resource__visual">
+            <%= image_tag "home/workshop.jpg", alt: "", loading: "lazy", decoding: "async" %>
+            <span class="home-resource__index">03</span>
+          </span>
+          <span class="home-resource__content">
+            <span><strong>Bring people together</strong><small>Create room for new ideas to grow.</small></span>
+            <span class="home-resource__arrow" aria-hidden="true">&rarr;</span>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-final" aria-labelledby="home-final-title">
+    <div class="home-final__visual">
+      <%= image_tag "home/build-together.jpg", alt: "", loading: "lazy", decoding: "async" %>
+    </div>
+    <div class="home-final__inner">
+      <div class="home-final__copy">
+        <p class="home-kicker">Your next hackathon</p>
+        <h2 id="home-final-title">Join a community of builders &amp; innovators.</h2>
+      </div>
+      <div class="home-final__bottom">
+        <div class="home-final__actions">
+          <%= link_to hackathons_path, class: "home-button home-button--primary" do %>
+            Find a hackathon <span aria-hidden="true">&rarr;</span>
+          <% end %>
+          <%= link_to organizations_path, class: "home-button home-button--secondary" do %>
+            For organizations
+          <% end %>
+        </div>
+        <nav class="home-final__audience" aria-label="Explore NEXORA">
+          <span>Explore</span>
+          <%= link_to "Hackathons", hackathons_path %>
+          <%= link_to "Organizations", organizations_path %>
+          <%= link_to "Skills", skills_path %>
+        </nav>
+        <p class="home-final__credit">NEXORA COMMUNITY <span>Ideas grow when builders meet.</span></p>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,34 @@
+<% title, category, image, alt, summary = story %>
+<div class="press-card">
+  <article class="press-card__paper">
+    <header class="press-card__masthead">
+      <strong>NEXORA JOURNAL</strong>
+      <span>COMMUNITY EDITION · 0<%= index + 1 %></span>
+    </header>
+    <div class="press-card__headline">
+      <p><%= category %></p>
+      <h3><%= title %></h3>
+      <span>Ideas in motion, built together</span>
+    </div>
+    <div class="press-card__story">
+      <%= image_tag image, alt: alt, loading: "lazy", decoding: "async" %>
+      <div class="press-card__columns">
+        <p><%= summary %></p>
+      </div>
+    </div>
+    <footer class="press-card__footer">
+      <span class="press-card__byline">NEXORA · COMMUNITY NOTES</span>
+      <span class="press-card__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </footer>
+  </article>
+  <button
+    class="press-card__trigger"
+    type="button"
+    tabindex="<%= decorative ? -1 : 0 %>"
+    data-action="click->press-carousel#open"
+    aria-label="Read story: <%= title %>"
+  ></button>
+  <span class="press-card__zoom" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2M10.8 7.8v6M7.8 10.8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </span>
+</div>

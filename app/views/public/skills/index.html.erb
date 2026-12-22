@@ -1,0 +1,128 @@
+<% content_for :title, "Build your skills | NEXORA" %>
+<div class="skills-page" data-controller="skill-filter">
+  <section class="skills-hero" aria-labelledby="skills-title">
+    <div class="skills-shell skills-hero__inner">
+      <div class="skills-hero__copy">
+        <p class="skills-eyebrow">Skills</p>
+        <h1 id="skills-title">Learn it. Build it. Prove it.</h1>
+        <p class="skills-hero__lead">Pass the check, do the real thing, and add proof of your work to a portfolio you can share.</p>
+        <div class="skills-stats" aria-label="Catalog overview">
+          <div><strong><%= @skills.size %></strong><span>Skills to explore</span></div>
+          <div><strong><%= @categories.size %></strong><span>Learning paths</span></div>
+          <div><strong><%= @categories.find { |category| category[:key] == "front-end" }[:count] %></strong><span>Front-end skills</span></div>
+          <div><strong><%= @categories.find { |category| category[:key] == "back-end" }[:count] %></strong><span>Back-end skills</span></div>
+        </div>
+        <p class="skills-hero__note"><span aria-hidden="true">✦</span> Start with one skill. Keep building from there.</p>
+      </div>
+
+      <aside class="skills-badge" aria-labelledby="skills-badge-title">
+        <div class="skills-badge__top">
+          <span class="skills-badge__seal" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="21" r="13" stroke="currentColor" stroke-width="2"/>
+              <path d="m18.5 31-2 12 7.5-4 7.5 4-2-12M24 13l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8L24 13Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div>
+            <p class="skills-eyebrow">Build your proof</p>
+            <h2 id="skills-badge-title">Make your skills visible.</h2>
+            <p>Choose a path, practice with purpose, and keep your projects ready to share.</p>
+          </div>
+        </div>
+        <%= link_to "#skill-catalog", class: "skills-badge__button" do %>
+          Explore the catalog <span aria-hidden="true">&rarr;</span>
+        <% end %>
+      </aside>
+    </div>
+  </section>
+
+  <section class="skills-catalog" id="skill-catalog" aria-labelledby="skills-catalog-title">
+    <div class="skills-shell">
+      <h2 class="skills-visually-hidden" id="skills-catalog-title">Explore the skill catalog</h2>
+      <div class="skills-route">
+        <p><span aria-hidden="true">◎</span> <strong>Your path</strong><span data-skill-filter-target="goalMessage">Where are you heading? Pick a goal and the catalogue turns into an order.</span></p>
+        <button class="skills-route__action" type="button" data-action="click->skill-filter#openGoal">Pick a goal</button>
+      </div>
+
+      <dialog class="skills-goal-dialog" aria-labelledby="skills-goal-title" data-skill-filter-target="goalDialog">
+        <div class="skills-goal-dialog__content">
+          <button class="skills-goal-dialog__close" type="button" aria-label="Close" data-action="click->skill-filter#closeGoal">×</button>
+          <p class="skills-eyebrow">Your next step</p>
+          <h2 id="skills-goal-title">What do you want to build?</h2>
+          <p>Choose a direction to filter the catalog. You can change it any time.</p>
+          <div class="skills-goal-options">
+            <% [
+              ["Build for the web", "front-end"],
+              ["Make a full-stack project", "full-stack"],
+              ["Work with AI", "ai"],
+              ["Build with data", "data"],
+              ["Grow my engineering skills", "back-end"],
+              ["Explore every path", "all"]
+            ].each do |goal, category| %>
+              <button type="button" data-category="<%= category %>" data-goal="<%= goal %>" data-action="click->skill-filter#selectGoal"><%= goal %><span aria-hidden="true">→</span></button>
+            <% end %>
+          </div>
+        </div>
+      </dialog>
+
+      <div class="skills-categories" role="group" aria-label="Filter skills by category">
+        <button class="skills-category is-active" type="button" aria-pressed="true" data-category="all" data-action="click->skill-filter#selectCategory" data-skill-filter-target="categoryButton">Everything <span><%= @skills.size %></span></button>
+        <% @categories.each do |category| %>
+          <button class="skills-category" type="button" aria-pressed="false" data-category="<%= category[:key] %>" data-action="click->skill-filter#selectCategory" data-skill-filter-target="categoryButton">
+            <%= category[:name] %> <span><%= category[:count] %></span>
+          </button>
+        <% end %>
+      </div>
+
+      <div class="skills-catalog-toolbar">
+        <label class="skills-search">
+          <span class="skills-visually-hidden">Search skills</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input type="search" placeholder="Search skills — React, SQL, agents..." autocomplete="off" data-skill-filter-target="search" data-action="input->skill-filter#filter">
+        </label>
+        <div class="skills-view-toggle" role="group" aria-label="Choose which skills to show">
+          <button type="button" class="is-active" aria-pressed="true" data-view="all" data-action="click->skill-filter#selectView" data-skill-filter-target="viewButton">All (<%= @skills.size %>)</button>
+          <button type="button" aria-pressed="false" data-view="yours" data-action="click->skill-filter#selectView" data-skill-filter-target="viewButton">Yours (0)</button>
+        </div>
+      </div>
+
+      <p class="skills-result-count" aria-live="polite"><span data-skill-filter-target="count"><%= @skills.size %></span> skills <span class="skills-preview-note">· Learning progress and rewards are preview-only and are not saved.</span></p>
+
+      <div class="skills-grid">
+        <% @skills.each_with_index do |skill, index| %>
+          <article class="skill-card" data-skill-filter-target="skill" data-category="<%= skill[:category] %>" data-search="<%= [skill[:name], skill[:description], skill[:category_name]].join(' ').downcase %>">
+            <div class="skill-card__head">
+              <span class="skill-card__icon" aria-hidden="true"><%= skill[:icon] %></span>
+              <h3><%= skill[:name] %></h3>
+              <span class="skill-card__reward" aria-label="Preview reward: 100 XP">+100 XP</span>
+            </div>
+            <div class="skill-card__body">
+              <p class="skill-card__description"><%= skill[:description] %></p>
+              <p class="skill-card__meta"><%= skill[:lessons] %> short lessons <span aria-hidden="true">·</span> about <%= skill[:duration] %></p>
+              <p class="skill-card__status"><span aria-hidden="true">◎</span> Guided skill track</p>
+              <%= link_to skill_path(skill[:slug]), class: "skill-card__button" do %>
+                Explore track <span aria-hidden="true">&rarr;</span>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="skills-empty" data-skill-filter-target="empty" hidden>
+        <span aria-hidden="true">?</span>
+        <h3>No matching skills</h3>
+        <p>Try another search or choose a different learning path.</p>
+      </div>
+
+      <div class="skills-your-empty" data-skill-filter-target="yourEmpty" hidden>
+        <span aria-hidden="true">◎</span>
+        <h3>No saved skills yet</h3>
+        <p>Saved paths will appear here when account progress is available.</p>
+        <button type="button" data-action="click->skill-filter#selectAll">Browse all skills</button>
+      </div>
+    </div>
+  </section>
+</div>

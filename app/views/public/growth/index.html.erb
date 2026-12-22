@@ -1,0 +1,103 @@
+<% content_for :title, "Growth | NEXORA" %>
+<div class="growth-page" data-controller="growth">
+  <section class="growth-intro" aria-labelledby="growth-title">
+    <div class="growth-shell growth-intro__layout">
+      <div class="growth-intro__copy">
+        <p class="growth-eyebrow">HackIndia Growth</p>
+        <h1 id="growth-title">Grow faster, learning from people who have done it.</h1>
+        <p class="growth-intro__lead">Short, practical video series from founders, hackathon winners, engineers and investors, on everything a builder runs into: building and shipping, pitching, careers, money, AI tools and more. A new series lands almost every week.</p>
+        <p class="growth-intro__note">The first episode of every series is free. Pro members watch every series in full.</p>
+      </div>
+
+      <aside class="growth-pro" aria-labelledby="growth-pro-title">
+        <p class="growth-pro__eyebrow" id="growth-pro-title"><span aria-hidden="true">✦</span> Why go Pro</p>
+        <div class="growth-pro__price">
+          <strong>$5</strong><span>/ month</span><del>$10</del><span class="growth-pro__discount">50% off</span>
+        </div>
+        <ul class="growth-pro__benefits">
+          <li>
+            <span aria-hidden="true">✓</span>
+            <p><strong>Every Growth series, free</strong><span>All episodes, including each new series the week it lands.</span></p>
+          </li>
+          <li>
+            <span aria-hidden="true">✓</span>
+            <p><strong>Every skill track, in full</strong><span>All lessons and checks, so your verified skills keep growing.</span></p>
+          </li>
+          <li>
+            <span aria-hidden="true">✓</span>
+            <p><strong>Pro perks worth $1,256+</strong><span>10 free plans and credits on tools builders use.</span></p>
+          </li>
+          <li>
+            <span aria-hidden="true">✓</span>
+            <p><strong>No limit on achievements</strong><span>Earned achievements land straight away, not three a week.</span></p>
+          </li>
+        </ul>
+        <button class="growth-pro__button" type="button" data-action="click->growth#openPro">Get Pro <span aria-hidden="true">→</span></button>
+        <p class="growth-pro__fineprint">Membership preview · card and UPI payment coming soon.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="growth-series-section" aria-labelledby="growth-series-title">
+    <div class="growth-shell">
+      <div class="growth-section-heading">
+        <div>
+          <p class="growth-eyebrow">Learn from the builders</p>
+          <h2 id="growth-series-title">Growth series</h2>
+        </div>
+        <span class="growth-section-heading__note">Practical ideas. Real experience.</span>
+      </div>
+
+      <article class="growth-series">
+        <%= link_to "https://www.youtube.com/results?search_query=#{ERB::Util.url_encode("#{@series[:title]} #{@series[:free_episode]}")}",
+          class: "growth-series__poster",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          aria: { label: "Search YouTube for the free episode: #{@series[:free_episode]}" } do %>
+          <%= image_tag "home/present-ideas.jpg", alt: "", loading: "lazy" %>
+          <span class="growth-series__poster-shade"></span>
+          <span class="growth-series__poster-brand"><span>N</span> HACKINDIA GROWTH</span>
+          <span class="growth-series__poster-title">How to win a hackathon</span>
+          <span class="growth-series__play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.2 6.1a1.2 1.2 0 0 1 0 2l-9.2 6.1c-.7.4-1.6-.1-1.6-.9V5.8Z"/></svg>
+          </span>
+          <span class="growth-series__poster-caption">Episode 1 · Free preview</span>
+        <% end %>
+
+        <div class="growth-series__content">
+          <p class="growth-series__label">Hackathon playbook <span>·</span> <%= @series[:episode_count] %> episodes</p>
+          <h3><%= @series[:title] %></h3>
+          <p class="growth-series__description"><%= @series[:description] %></p>
+          <p class="growth-series__access"><span aria-hidden="true">▶</span> 1 episode free <span aria-hidden="true">·</span> the rest with Pro</p>
+
+          <details class="growth-episodes">
+            <summary>Explore the episodes <span aria-hidden="true">+</span></summary>
+            <ol>
+              <li>
+                <span class="growth-episodes__number">01</span>
+                <span class="growth-episodes__title"><%= @series[:free_episode] %></span>
+                <span class="growth-episodes__badge">Free</span>
+              </li>
+              <li class="growth-episodes__locked">
+                <span class="growth-episodes__number">02–05</span>
+                <span class="growth-episodes__title">Four more practical episodes</span>
+                <span class="growth-episodes__badge"><span aria-hidden="true">◆</span> Pro</span>
+              </li>
+            </ol>
+            <p class="growth-episodes__note">Episode names and full videos will appear here as they become available.</p>
+          </details>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <dialog class="growth-dialog" aria-labelledby="growth-dialog-title" data-growth-target="dialog">
+    <div class="growth-dialog__content">
+      <button class="growth-dialog__close" type="button" aria-label="Close" data-action="click->growth#closePro">×</button>
+      <p class="growth-eyebrow">NEXORA Pro</p>
+      <h2 id="growth-dialog-title">Pro is coming soon.</h2>
+      <p>Membership checkout is not available yet. No payment will be taken. Card and UPI payment options will be announced when Pro launches.</p>
+      <button class="growth-pro__button" type="button" data-action="click->growth#closePro">Got it</button>
+    </div>
+  </dialog>
+</div>

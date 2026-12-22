@@ -1,0 +1,137 @@
+<% content_for :title, "Post a Job | NEXORA Careers" %>
+<div class="careers-page">
+  <section class="careers-subpage careers-subpage--form">
+    <div class="careers-shell careers-form-shell">
+      <%= link_to careers_path, class: "careers-back" do %>
+        <span aria-hidden="true">&larr;</span> Back to careers
+      <% end %>
+
+      <div class="career-form-panel" data-controller="career-posting">
+        <div class="career-form-panel__intro">
+          <span class="career-form-panel__icon" aria-hidden="true">＋</span>
+          <div>
+            <h1>Post a Job</h1>
+            <p>Share an opportunity with the NEXORA community. This form is a local preview; it will not publish or save your listing.</p>
+          </div>
+        </div>
+
+        <form data-action="submit->career-posting#preview">
+          <div class="career-form-field">
+            <label for="career-title">Job title <span aria-hidden="true">*</span></label>
+            <input id="career-title" name="title" type="text" required maxlength="120" placeholder="e.g. Frontend Developer Intern" data-career-posting-target="title">
+          </div>
+
+          <div class="career-ai-box">
+            <div class="career-ai-box__intro">
+              <span aria-hidden="true">✦</span>
+              <div><strong>Need help with the description?</strong><p>AI-assisted drafting is not connected yet. Write and preview your copy below.</p></div>
+            </div>
+            <label class="career-form-field">
+              <span>Optional writing prompt</span>
+              <div class="career-ai-box__input">
+                <input type="text" name="writing_prompt" placeholder="e.g. Help build tools for a growing community">
+                <button type="button" class="careers-button careers-button--light" data-action="click->career-posting#showAiNotice">Create with AI</button>
+              </div>
+            </label>
+            <p class="career-form-notice" data-career-posting-target="aiNotice" hidden>AI writing is not available in this preview. You can enter the job description below.</p>
+          </div>
+
+          <div class="career-form-grid career-form-grid--company">
+            <div class="career-form-field">
+              <label for="career-company">Company name <span aria-hidden="true">*</span></label>
+              <input id="career-company" name="company" type="text" required maxlength="120" placeholder="e.g. Acme Corp" data-career-posting-target="company">
+            </div>
+            <div class="career-form-field career-form-field--upload">
+              <label for="career-logo">Company logo</label>
+              <input id="career-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
+              <small>Optional image. Preview only; uploads are not saved.</small>
+            </div>
+          </div>
+
+          <div class="career-form-field">
+            <label for="career-description">Description <span aria-hidden="true">*</span></label>
+            <textarea id="career-description" name="description" rows="8" required maxlength="5000" placeholder="Describe the role, responsibilities, and what the candidate will learn." data-career-posting-target="description"></textarea>
+          </div>
+
+          <div class="career-form-grid">
+            <div class="career-form-field">
+              <label for="career-work-type">Work type</label>
+              <select id="career-work-type" name="work_type">
+                <option>Remote</option><option>Hybrid</option><option>On-site</option>
+              </select>
+            </div>
+            <div class="career-form-field">
+              <label for="career-role-type">Role type</label>
+              <select id="career-role-type" name="role_type">
+                <option>Internship</option><option>Full-time</option><option>Part-time</option><option>Contract</option>
+              </select>
+            </div>
+            <div class="career-form-field">
+              <label for="career-duration">Duration</label>
+              <input id="career-duration" name="duration" type="text" placeholder="e.g. 3 months">
+            </div>
+          </div>
+
+          <div class="career-form-grid">
+            <div class="career-form-field">
+              <label for="career-skills">Skills required</label>
+              <input id="career-skills" name="skills" type="text" placeholder="e.g. React, Node.js, communication">
+            </div>
+            <div class="career-form-field">
+              <label for="career-deadline">Application deadline</label>
+              <input id="career-deadline" name="deadline" type="date">
+            </div>
+            <div class="career-form-field">
+              <label for="career-openings">Max openings</label>
+              <input id="career-openings" name="openings" type="number" min="1" placeholder="Unlimited">
+            </div>
+          </div>
+
+          <fieldset class="career-compensation">
+            <legend>Compensation</legend>
+            <div class="career-choice-row">
+              <label><input type="radio" name="compensation_type" value="paid" checked> Paid</label>
+              <label><input type="radio" name="compensation_type" value="unpaid"> Unpaid</label>
+            </div>
+            <div class="career-form-grid career-form-grid--compensation">
+              <label class="career-form-field">
+                <span>Currency</span>
+                <select name="currency"><option>INR (₹)</option><option>USD ($)</option><option>EUR (€)</option></select>
+              </label>
+              <label class="career-form-field">
+                <span>Amount</span>
+                <input name="amount" type="number" min="0" placeholder="e.g. 15000">
+              </label>
+              <label class="career-form-field">
+                <span>Period</span>
+                <select name="period"><option>Per month</option><option>Per year</option><option>One-time</option></select>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="career-form-field career-form-field--mode">
+            <label for="career-application-mode">Application mode</label>
+            <select id="career-application-mode" name="application_mode">
+              <option>Apply through NEXORA (preview only)</option>
+              <option>External application link</option>
+            </select>
+          </div>
+
+          <p class="career-form-disclaimer">Preview only. Nothing is submitted, published, or charged.</p>
+          <div class="career-form-actions">
+            <button type="submit" class="careers-button careers-button--primary">Preview job listing <span aria-hidden="true">&rarr;</span></button>
+            <%= link_to "Cancel", careers_path, class: "careers-button careers-button--light" %>
+          </div>
+        </form>
+
+        <div class="career-draft-preview" data-career-posting-target="preview" hidden aria-live="polite">
+          <p class="careers-kicker">Local preview</p>
+          <h2 data-career-posting-target="previewTitle"></h2>
+          <p data-career-posting-target="previewCompany"></p>
+          <p data-career-posting-target="previewDescription"></p>
+          <p class="career-draft-preview__note">This preview is not saved or published.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

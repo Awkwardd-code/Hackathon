@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 56" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">NEXORA</title>
+  <rect x="3" y="5" width="46" height="46" rx="12" fill="#F4774B"/>
+  <path d="M14 39V17h5.8l12.4 14.8V17H38v22h-5.7L19.8 24v15z" fill="#FFFDF9"/>
+  <rect x="38" y="39" width="13" height="13" rx="4" fill="#B8EE76"/>
+  <text x="66" y="37" fill="#F4F6F8" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="750" letter-spacing="1.1">NEXORA</text>
+</svg>

@@ -1,0 +1,33 @@
+<% content_for :title, "Bounties | NEXORA" %>
+<div class="bounties-page">
+  <section class="bounties-listing" aria-labelledby="bounties-title">
+    <div class="bounties-shell">
+      <div class="bounties-heading">
+        <h1 id="bounties-title">Bounties</h1>
+        <p>Prizes you can win in four weeks or less. Free to enter, open to beginners.</p>
+      </div>
+
+      <div class="bounties-empty" role="status">
+        <span class="bounties-empty__icon" aria-hidden="true">✳</span>
+        <h2>No bounties are open right now</h2>
+        <p>Each submission is reviewed before it appears here. Check back soon.</p>
+      </div>
+
+      <details class="bounty-invite">
+        <summary>
+          <span>
+            <strong>Post a bounty</strong>
+            <span>Running a beginner-friendly challenge? Send it in.</span>
+          </span>
+          <span class="bounty-invite__plus" aria-hidden="true">+</span>
+        </summary>
+        <div class="bounty-invite__body">
+          <p>Share a short hackathon, build challenge, or paid task with the community.</p>
+          <%= link_to new_bounty_path, class: "bounties-button bounties-button--primary" do %>
+            Propose a bounty <span aria-hidden="true">→</span>
+          <% end %>
+        </div>
+      </details>
+    </div>
+  </section>
+</div>

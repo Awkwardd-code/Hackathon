@@ -1,0 +1,22 @@
+<% content_for :title, "My Applications | NEXORA Careers" %>
+<div class="careers-page">
+  <section class="careers-subpage">
+    <div class="careers-shell">
+      <%= link_to careers_path, class: "careers-back" do %>
+        <span aria-hidden="true">&larr;</span> Back to careers
+      <% end %>
+      <p class="careers-kicker">Careers</p>
+      <h1>My applications</h1>
+      <p class="careers-subpage__lead">Keep track of roles you apply to through NEXORA.</p>
+
+      <div class="careers-empty careers-empty--applications">
+        <span class="careers-empty__icon" aria-hidden="true">▤</span>
+        <h2>No applications yet</h2>
+        <p>Application tracking is not connected yet. External applications are not tracked here.</p>
+        <%= link_to careers_path, class: "careers-inline-link" do %>
+          See open roles <span aria-hidden="true">&rarr;</span>
+        <% end %>
+      </div>
+    </div>
+  </section>
+</div>

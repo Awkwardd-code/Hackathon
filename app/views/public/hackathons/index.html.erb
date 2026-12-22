@@ -1,0 +1,137 @@
+<% content_for :title, "Hackathons | NEXORA" %>
+<div class="hackathons-page" data-controller="hackathon-filter">
+  <section class="hackathons-hero" aria-labelledby="hackathons-title">
+    <div class="hackathons-shell">
+      <p class="hackathons-eyebrow">Build something that matters</p>
+      <div class="hackathons-hero__heading">
+        <div>
+          <h1 id="hackathons-title">Hackathons</h1>
+          <p>Find your next challenge, meet your people, and turn an idea into something real.</p>
+        </div>
+        <div class="hackathons-hero__stats" aria-label="Sample event overview">
+          <span><strong><%= @open_events.size + 1 %></strong> open for registration</span>
+          <span><strong><%= @soon_events.size %></strong> opening soon</span>
+          <span><strong><%= @past_events.size %></strong> in the archive</span>
+        </div>
+      </div>
+      <p class="hackathons-demo-note"><span aria-hidden="true">i</span> Sample showcase — these events are illustrative, not live listings.</p>
+    </div>
+  </section>
+
+  <section class="hackathons-listing" aria-label="Explore hackathons">
+    <div class="hackathons-shell">
+      <div class="hackathons-toolbar">
+        <label class="hackathons-search">
+          <span class="hackathons-visually-hidden">Search hackathons by name, organizer, or topic</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input type="search" placeholder="Search by name, organizer, or topic..." autocomplete="off" data-hackathon-filter-target="search" data-action="input->hackathon-filter#filter">
+        </label>
+
+        <div class="hackathons-filter-row">
+          <div class="hackathons-mode-filters" role="group" aria-label="Filter hackathons">
+            <button class="hackathons-filter is-active" type="button" aria-pressed="true" data-mode="all" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton">All</button>
+            <button class="hackathons-filter" type="button" aria-pressed="false" data-mode="online" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton">Online</button>
+            <button class="hackathons-filter" type="button" aria-pressed="false" data-mode="in-person" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton">In person</button>
+            <button class="hackathons-filter hackathons-filter--open" type="button" aria-pressed="false" data-mode="open" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton"><span aria-hidden="true"></span> Open now</button>
+          </div>
+          <label class="hackathons-topic">
+            <span class="hackathons-visually-hidden">Filter by topic</span>
+            <select data-hackathon-filter-target="topic" data-action="change->hackathon-filter#filter">
+              <option value="all">All topics</option>
+              <% @topics.each do |topic| %>
+                <option value="<%= topic %>"><%= topic %></option>
+              <% end %>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="hackathons-results-heading">
+        <p aria-live="polite"><strong data-hackathon-filter-target="count"><%= @events.size %></strong> sample hackathons</p>
+        <button class="hackathons-clear" type="button" data-action="click->hackathon-filter#clear" data-hackathon-filter-target="clear" hidden>Clear filters</button>
+      </div>
+
+      <section class="hackathons-featured" aria-labelledby="hackathons-featured-title" data-hackathon-filter-target="section">
+        <div class="hackathons-section-heading">
+          <div>
+            <p class="hackathons-section-kicker">Spotlight</p>
+            <h2 id="hackathons-featured-title">Open for registration</h2>
+          </div>
+          <span class="hackathons-section-count"><%= @open_events.size + 1 %> events</span>
+        </div>
+        <article class="hackathon-featured" data-hackathon-filter-target="event" data-status="<%= @featured_event[:status] %>" data-mode="<%= @featured_event[:mode] %>" data-topics="<%= @featured_event[:topic].join('|').downcase %>" data-search="<%= [@featured_event[:title], @featured_event[:organizer], @featured_event[:topic].join(' ')].join(' ').downcase %>">
+          <div class="hackathon-featured__copy">
+            <span class="hackathon-status"><span></span> Registration open</span>
+            <p class="hackathon-featured__organizer"><%= @featured_event[:organizer] %> <span>·</span> Online</p>
+            <h3><%= @featured_event[:title] %></h3>
+            <p class="hackathon-featured__date"><%= @featured_event[:date] %></p>
+            <div class="hackathon-featured__actions">
+              <%= link_to "Explore event", hackathon_path(@featured_event[:id]), class: "hackathons-button hackathons-button--primary" %>
+              <span>Sample event</span>
+            </div>
+          </div>
+          <%= image_tag @featured_event[:image], class: "hackathon-featured__image", alt: "", fetchpriority: "high" %>
+        </article>
+        <div class="hackathons-grid hackathons-grid--open">
+          <% @open_events.each do |event| %>
+            <%= render "event_card", event: event %>
+          <% end %>
+        </div>
+      </section>
+
+      <section class="hackathons-section" aria-labelledby="hackathons-soon-title" data-hackathon-filter-target="section">
+        <div class="hackathons-section-heading">
+          <div>
+            <p class="hackathons-section-kicker">Get ready</p>
+            <h2 id="hackathons-soon-title">Opening soon</h2>
+            <p class="hackathons-section-description">Registration has not opened yet. Save a challenge for later.</p>
+          </div>
+          <span class="hackathons-section-count"><%= @soon_events.size %> events</span>
+        </div>
+        <div class="hackathons-grid">
+          <% @soon_events.each do |event| %>
+            <%= render "event_card", event: event %>
+          <% end %>
+        </div>
+      </section>
+
+      <section class="hackathons-section hackathons-archive" aria-labelledby="hackathons-past-title" data-hackathon-filter-target="section">
+        <div class="hackathons-section-heading">
+          <div>
+            <p class="hackathons-section-kicker">The archive</p>
+            <h2 id="hackathons-past-title">Past hackathons</h2>
+            <p class="hackathons-section-description">A look back at challenges from the community.</p>
+          </div>
+          <span class="hackathons-section-count"><%= @past_events.size %> events</span>
+        </div>
+        <div class="hackathons-grid">
+          <% @past_events.each_with_index do |event, index| %>
+            <div data-hackathon-filter-target="pastItem" <%= "hidden" if index >= 8 %>>
+              <%= render "event_card", event: event %>
+            </div>
+          <% end %>
+        </div>
+        <button class="hackathons-button hackathons-button--outline hackathons-more" type="button" data-action="click->hackathon-filter#showMore" data-hackathon-filter-target="moreButton" <%= "hidden" if @past_events.size <= 8 %>>Show more past events <span aria-hidden="true">↓</span></button>
+      </section>
+
+      <div class="hackathons-empty" data-hackathon-filter-target="empty" hidden>
+        <span aria-hidden="true">⌕</span>
+        <h2>No hackathons match those filters</h2>
+        <p>Try another search or clear a filter to explore more events.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hackathons-host" aria-labelledby="hackathons-host-title">
+    <%= image_tag "home/hero-team.jpg", class: "hackathons-host__image", alt: "", loading: "lazy" %>
+    <div class="hackathons-shell hackathons-host__content">
+      <p class="hackathons-eyebrow">Ready to bring people together?</p>
+      <h2 id="hackathons-host-title">Your team, one weekend, something real.</h2>
+      <p>Give builders a meaningful challenge and make space for the next big idea.</p>
+      <%= link_to "Host a hackathon", organizations_path, class: "hackathons-button hackathons-button--outline-light" %>
+    </div>
+  </section>
+</div>

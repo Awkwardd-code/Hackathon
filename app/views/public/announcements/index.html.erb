@@ -1,0 +1,119 @@
+<% content_for :title, "Latest News | NEXORA" %>
+<% articles = [
+  {
+    category: "Hackathons",
+    title: "Hackathons are a great place to start building",
+    summary: "Find a challenge, meet people with different strengths, and turn a first idea into something you can share.",
+    image: "home/hero-team.jpg",
+    image_alt: "A small team collaborating around a table"
+  },
+  {
+    category: "Community",
+    title: "The best ideas get better when they are shared",
+    summary: "A fresh perspective can reveal the next step you might not have found on your own.",
+    image: "home/build-together.jpg",
+    image_alt: "Teammates sharing ideas around a laptop"
+  },
+  {
+    category: "Build notes",
+    title: "Start small. Make a prototype. Learn as you go.",
+    summary: "A simple first version gives your team something real to test, discuss, and improve.",
+    image: "home/team-planning.jpg",
+    image_alt: "A team planning a project together"
+  },
+  {
+    category: "Guides",
+    title: "How to find a challenge worth your curiosity",
+    summary: "Look for a problem that makes you ask questions, then give yourself room to explore possible answers.",
+    image: "home/workshop.jpg",
+    image_alt: "People collaborating in a bright workshop"
+  },
+  {
+       category: "Community",
+    title: "Make room for every kind of teammate",
+    summary: "Design, research, storytelling, and technical skills can all help an ambitious idea take shape.",
+    image: "home/present-ideas.jpg",
+    image_alt: "A microphone ready for a community presentation"
+  },
+  {
+    category: "Guides",
+    title: "Turn useful feedback into your next step",
+    summary: "Listen for the question behind each comment, choose one thing to improve, and keep moving forward.",
+    image: "home/build-together.jpg",
+    image_alt: "A teammate discussing work with a collaborator"
+  }
+] %>
+
+<div class="news-page" data-controller="news-filter">
+  <section class="news-hero" aria-labelledby="news-title">
+    <div class="news-shell">
+      <nav class="news-breadcrumb" aria-label="Breadcrumb">
+        <%= link_to "NEXORA", root_path %>
+        <span aria-hidden="true">/</span>
+        <span>Newsroom</span>
+      </nav>
+      <div class="news-hero__content">
+        <p class="news-kicker">Ideas in motion</p>
+        <h1 id="news-title">Latest <span>News</span></h1>
+        <p class="news-hero__lead">Ideas, field notes, and practical reads from across the NEXORA community—made for your next build.</p>
+        <%= link_to hackathons_path, class: "news-button" do %>
+          Explore hackathons <span aria-hidden="true">&rarr;</span>
+        <% end %>
+      </div>
+      <span class="news-hero__index" aria-hidden="true">NEXORA / NEWSROOM</span>
+    </div>
+  </section>
+
+  <section class="news-listing" id="news-articles" aria-labelledby="news-listing-title">
+    <div class="news-shell">
+      <h2 class="visually-hidden" id="news-listing-title">Browse community articles</h2>
+      <div class="news-toolbar">
+        <label class="news-search">
+          <span class="visually-hidden">Search articles</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input type="search" placeholder="Search articles..." autocomplete="off" data-news-filter-target="search" data-action="input->news-filter#filter">
+        </label>
+        <label class="news-category">
+          <span class="visually-hidden">Filter by category</span>
+          <select data-news-filter-target="category" data-action="change->news-filter#filter">
+            <option value="all">All categories</option>
+            <option value="hackathons">Hackathons</option>
+            <option value="community">Community</option>
+            <option value="build-notes">Build notes</option>
+            <option value="guides">Guides</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="news-result-count" aria-live="polite">
+        <span data-news-filter-target="count"><%= articles.size %></span> ARTICLES
+      </p>
+
+      <div class="news-grid">
+        <% articles.each_with_index do |article, index| %>
+          <% category_key = article[:category].parameterize %>
+          <article class="news-card" data-news-filter-target="article" data-category="<%= category_key %>" data-search="<%= [article[:title], article[:summary], article[:category]].join(' ').downcase %>">
+            <div class="news-card__image">
+              <%= image_tag article[:image], alt: article[:image_alt], loading: "lazy", decoding: "async" %>
+              <span class="news-card__number"><%= format("%02d", index + 1) %></span>
+            </div>
+            <div class="news-card__content">
+              <p class="news-card__category"><%= article[:category] %><span aria-hidden="true">·</span> NEXORA FIELD NOTES</p>
+              <h3><%= article[:title] %></h3>
+              <p class="news-card__summary"><%= article[:summary] %></p>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="news-empty" data-news-filter-target="empty" hidden>
+        <span aria-hidden="true">?</span>
+        <h3>No matching articles</h3>
+        <p>Try a different search or choose another category.</p>
+      </div>
+    </div>
+  </section>
+</div>

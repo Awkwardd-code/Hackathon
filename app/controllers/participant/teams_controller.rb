@@ -1,0 +1,5 @@
+module Participant
+  class TeamsController < ApplicationController
+    def index; end
+  end
+end

@@ -1,0 +1,27 @@
+<% content_for :title, "#{@event[:title]} | NEXORA Hackathons" %>
+<div class="hackathons-page">
+  <section class="hackathon-detail">
+    <div class="hackathons-shell">
+      <%= link_to "← All hackathons", hackathons_path, class: "hackathon-detail__back" %>
+      <div class="hackathon-detail__card">
+        <%= image_tag @event[:image], class: "hackathon-detail__image", alt: "" %>
+        <div class="hackathon-detail__content">
+          <p class="hackathons-eyebrow"><%= @event[:organizer] %> <span>·</span> <%= @event[:mode] == "online" ? "Virtual" : "In person" %></p>
+          <h1><%= @event[:title] %></h1>
+          <p class="hackathon-detail__date"><%= @event[:date] %></p>
+          <p class="hackathon-detail__description"><%= @event[:description] %></p>
+          <div class="hackathon-card__topics">
+            <% @event[:topic].each do |topic| %>
+              <span><%= topic %></span>
+            <% end %>
+          </div>
+          <div class="hackathon-detail__notice">
+            <strong>Sample event</strong>
+            <p>This is an illustrative listing. Registration and event details are not available.</p>
+          </div>
+          <%= link_to "Back to all hackathons", hackathons_path, class: "hackathons-button hackathons-button--primary" %>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

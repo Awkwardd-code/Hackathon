@@ -1,0 +1,58 @@
+<% content_for :title, "#{@job[:title]} | NEXORA Careers" %>
+<div class="careers-page">
+  <section class="careers-subpage careers-subpage--detail">
+    <div class="careers-shell">
+      <%= link_to careers_path, class: "careers-back" do %>
+        <span aria-hidden="true">&larr;</span> Back to careers
+      <% end %>
+
+      <div class="career-detail-layout">
+        <div class="career-detail-main">
+          <header class="career-detail-header">
+            <span class="career-company-mark career-company-mark--large" aria-hidden="true">N</span>
+            <div>
+              <p class="careers-kicker"><%= @job[:company] %></p>
+              <h1><%= @job[:title] %></h1>
+              <div class="career-card__tags">
+                <span class="career-tag career-tag--type"><%= @job[:type] %></span>
+                <span class="career-tag"><%= @job[:work_type] %></span>
+                <span class="career-tag career-tag--demo">Sample role</span>
+              </div>
+            </div>
+          </header>
+
+          <section class="career-detail-panel" aria-labelledby="career-about-title">
+            <h2 id="career-about-title">About the role</h2>
+            <p><%= @job[:description] %></p>
+          </section>
+
+          <section class="career-detail-panel" aria-labelledby="career-skills-title">
+            <h2 id="career-skills-title">Skills required</h2>
+            <ul class="career-skill-tags">
+              <% @job[:skills].each do |skill| %>
+                <li><%= skill %></li>
+              <% end %>
+            </ul>
+          </section>
+
+          <p class="career-report"><%= link_to "Report this listing", contact_path %></p>
+        </div>
+
+        <aside class="career-apply-panel" aria-labelledby="career-apply-title">
+          <h2 id="career-apply-title">Apply for this role</h2>
+          <div class="career-pay-highlight">
+            <p><span aria-hidden="true">▱</span> Compensation</p>
+            <strong><%= @job[:stipend] %></strong><span> / <%= @job[:period] %></span>
+          </div>
+          <dl class="career-detail-facts">
+            <div><dt>Duration</dt><dd><%= @job[:duration] %></dd></div>
+            <div><dt>Openings</dt><dd><%= @job[:openings] %></dd></div>
+            <div><dt>Deadline</dt><dd><%= @job[:deadline] %></dd></div>
+          </dl>
+          <p class="career-apply-notice">This is a sample listing. Applications are not being accepted.</p>
+          <button type="button" class="careers-button careers-button--primary career-apply-button" disabled title="This sample listing is not accepting applications">Apply now</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+</div>

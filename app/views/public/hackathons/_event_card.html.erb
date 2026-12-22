@@ -1,0 +1,24 @@
+<article class="hackathon-card" data-hackathon-filter-target="event" data-status="<%= event[:status] %>" data-mode="<%= event[:mode] %>" data-topics="<%= event[:topic].join('|').downcase %>" data-search="<%= [event[:title], event[:organizer], event[:topic].join(' ')].join(' ').downcase %>">
+  <%= link_to hackathon_path(event[:id]), class: "hackathon-card__poster", aria: { label: "View #{event[:title]}" } do %>
+    <%= image_tag event[:image], alt: "", loading: "lazy" %>
+    <span class="hackathon-card__poster-shade"></span>
+    <span class="hackathon-card__poster-brand"><span class="hackathon-card__brand-mark">N</span> NEXORA <span>·</span> COMMUNITY</span>
+    <span class="hackathon-card__poster-title"><%= event[:title] %></span>
+    <span class="hackathon-card__poster-date"><%= event[:date] %></span>
+  <% end %>
+  <div class="hackathon-card__body">
+    <div class="hackathon-card__meta">
+      <span><%= event[:mode] == "online" ? "Virtual" : "In person" %></span>
+      <span class="hackathon-card__status hackathon-card__status--<%= event[:status] %>"><i></i><%= { "open" => "Registration open", "soon" => "Opening soon", "past" => "Ended" }.fetch(event[:status]) %></span>
+    </div>
+    <h3><%= link_to event[:title], hackathon_path(event[:id]) %></h3>
+    <p class="hackathon-card__organizer"><%= event[:organizer] %></p>
+    <p class="hackathon-card__date"><span aria-hidden="true">◷</span><%= event[:date] %></p>
+    <div class="hackathon-card__topics">
+      <% event[:topic].each do |topic| %>
+        <span><%= topic %></span>
+      <% end %>
+    </div>
+    <%= link_to "View event", hackathon_path(event[:id]), class: "hackathon-card__link" %>
+  </div>
+</article>

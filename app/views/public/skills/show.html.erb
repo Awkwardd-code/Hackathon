@@ -1,0 +1,113 @@
+<% content_for :title, "#{@skill[:name]} | NEXORA Skills" %>
+<div class="skills-page skills-detail-page">
+  <section class="skill-detail-hero" aria-labelledby="skill-detail-title">
+    <div class="skills-shell">
+      <%= link_to "← All skills", skills_path, class: "skill-detail__back" %>
+      <div class="skill-detail__hero-grid">
+        <div class="skill-detail__intro">
+          <span class="skill-detail__icon" aria-hidden="true"><%= @skill[:icon] %></span>
+          <div>
+            <p class="skills-eyebrow"><%= @skill[:category_name] %> track</p>
+            <h1 id="skill-detail-title"><%= @skill[:name] %></h1>
+            <% if @skill[:slug] == "portfolio" %>
+              <p class="skill-detail__tagline">Build a portfolio that gets replies.</p>
+              <p class="skill-detail__description">Turn your project into a profile people can scan fast: a clean GitHub profile, one strong repo, a clear README, a live demo, and a simple way to share it.</p>
+            <% else %>
+              <p class="skill-detail__description"><%= @skill[:description] %></p>
+            <% end %>
+            <p class="skill-detail__meta">Starter level <span>·</span> <%= @skill[:lessons] %> short lessons <span>·</span> about <%= @skill[:duration] %></p>
+            <% if @lessons %>
+              <div class="skill-detail__actions">
+                <%= link_to skill_lesson_path(@skill[:slug], 1), class: "skill-action skill-action--primary" do %>
+                  Start lesson 1 <span aria-hidden="true">→</span>
+                <% end %>
+                <%= link_to "Take a quick check", skill_lesson_path(@skill[:slug], 1, anchor: "quick-check"), class: "skill-action skill-action--quiet" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <aside class="skill-reward-card" aria-label="Track progress and rewards">
+          <div class="skill-reward-card__progress">
+            <span class="skill-reward-card__ring">0%</span>
+            <p><strong><%= @skill[:lessons] %> short lessons, then a quick check.</strong><span>Start with the first one.</span><span>0 of <%= @skill[:lessons] %> lessons · about <%= @skill[:duration] %></span></p>
+          </div>
+          <div class="skill-reward-card__earn">
+            <p class="skills-eyebrow">What you can earn</p>
+            <strong>+160 XP <span>·</span> +90 SHARP</strong>
+            <p>Complete the path, share a project, and pass the skill check to verify your work.</p>
+          </div>
+          <p class="skill-reward-card__notice">Progress, points, and badges are a preview and are not saved to an account.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="skill-detail-body" aria-labelledby="skill-path-title">
+    <div class="skills-shell">
+      <% if @lessons %>
+        <div class="skill-detail-layout">
+          <div class="skill-path-column">
+            <div class="skill-detail__section-heading">
+              <h2 id="skill-path-title">Your path</h2>
+              <span>6 lessons · about 26 minutes</span>
+            </div>
+            <ol class="skill-roadmap">
+              <% @lessons.each do |lesson| %>
+                <li>
+                  <span class="skill-roadmap__number"><%= lesson[:number] %></span>
+                  <%= link_to skill_lesson_path(@skill[:slug], lesson[:number]), class: "skill-roadmap__link" do %>
+                    <strong><%= lesson[:title] %></strong>
+                    <span><%= lesson[:duration] %> min <span aria-hidden="true">·</span> +10 XP preview <span aria-hidden="true">·</span> +5 SHARP preview</span>
+                    <span class="skill-roadmap__arrow" aria-hidden="true">→</span>
+                  <% end %>
+                </li>
+              <% end %>
+              <li class="skill-roadmap__final">
+                <span class="skill-roadmap__number">✓</span>
+                <div class="skill-roadmap__link">
+                  <strong>Take the skill check</strong>
+                  <span>Quick questions to show what you learned</span>
+                </div>
+              </li>
+              <li class="skill-roadmap__final">
+                <span class="skill-roadmap__number">GH</span>
+                <div class="skill-roadmap__link">
+                  <strong>Verify your portfolio skill</strong>
+                  <span>Share a project that uses the skill for review</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <aside class="skill-project-panel" aria-labelledby="skill-project-title">
+            <p class="skill-project-panel__eyebrow">◎ Project proof</p>
+            <h2 id="skill-project-title">A project that uses the skill</h2>
+            <p>Share a public project repository with a clear README and working demo if you have one. A reviewer can check the project in context.</p>
+            <ul>
+              <li>Use a project you built or contributed to.</li>
+              <li>Make sure the repository is public and has no secrets.</li>
+              <li>Explain what you did and what you learned.</li>
+            </ul>
+            <form class="skill-proof-form" data-controller="skill-proof" data-action="submit->skill-proof#preview">
+              <label for="skill-repository">Your public GitHub repository</label>
+              <div class="skill-proof-form__row">
+                <input id="skill-repository" type="url" required placeholder="https://github.com/you/project" data-skill-proof-target="repository">
+                <button type="submit">Preview link</button>
+              </div>
+              <p class="skill-proof-form__notice">Preview only. Your link is not submitted or reviewed.</p>
+              <p class="skill-proof-form__result" data-skill-proof-target="result" hidden aria-live="polite"></p>
+            </form>
+          </aside>
+        </div>
+      <% else %>
+        <div class="skill-track-coming">
+          <p class="skills-eyebrow">Track preview</p>
+          <h2 id="skill-path-title">Detailed lessons are being prepared.</h2>
+          <p>This skill is in the catalog, but its guided lessons are not available yet. Try the Portfolio track to explore the current lesson experience.</p>
+          <%= link_to "Explore the Portfolio track", skill_path("portfolio"), class: "skill-action skill-action--primary" %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

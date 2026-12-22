@@ -1,0 +1,21 @@
+development:
+  clients:
+    default:
+      uri: "<%= ENV.fetch('MONGODB_URI', 'mongodb://127.0.0.1:27017/nexora_development') %>"
+      options:
+        server_selection_timeout: 5
+
+test:
+  clients:
+    default:
+      uri: "<%= ENV.fetch('MONGODB_TEST_URI', ENV.fetch('MONGODB_URI', 'mongodb://127.0.0.1:27017/nexora_test')) %>"
+      options:
+        max_pool_size: 1
+        server_selection_timeout: 5
+
+production:
+  clients:
+    default:
+      uri: "<%= ENV.fetch('MONGODB_URI', 'mongodb://127.0.0.1:27017/nexora_production') %>"
+      options:
+        server_selection_timeout: 30

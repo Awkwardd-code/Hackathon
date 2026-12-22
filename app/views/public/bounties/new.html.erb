@@ -1,0 +1,152 @@
+<% content_for :title, "Post a Bounty | NEXORA" %>
+<div class="bounties-page">
+  <section class="bounty-form-section">
+    <div class="bounties-shell bounty-form-shell">
+      <%= link_to bounties_path, class: "bounties-back" do %>
+        <span aria-hidden="true">←</span> All bounties
+      <% end %>
+
+      <div class="bounty-form-heading">
+        <p class="bounties-eyebrow">Bounties</p>
+        <h1>Post a bounty</h1>
+        <p>Running a short hackathon, a challenge, or a paid task that a beginner can win? Send it in. Staff check it and put it on the list.</p>
+      </div>
+
+      <div class="bounty-guidelines" aria-labelledby="bounty-guidelines-title">
+        <h2 id="bounty-guidelines-title">What belongs on the list</h2>
+        <ul>
+          <li>Free to enter — no entry fee.</li>
+          <li>Open to beginners; no years of experience needed.</li>
+          <li>Closes within 60 days.</li>
+          <li>A monetary prize is at least $1,000 (about ₹85,000) total.</li>
+          <li>Short enough for a beginner to complete in four weeks or less.</li>
+          <li>Clear prize details, dates, and a way to enter.</li>
+        </ul>
+        <p>The organizer pays winners directly. NEXORA does not hold or send prize money. Posting is free.</p>
+      </div>
+
+      <div class="bounty-form-panel" data-controller="bounty-posting">
+        <form data-action="submit->bounty-posting#preview">
+          <div class="bounty-form-grid bounty-form-grid--three">
+            <div class="bounty-field bounty-field--wide">
+              <label for="bounty-title">Title <span aria-hidden="true">*</span></label>
+              <input id="bounty-title" name="title" type="text" required maxlength="120" placeholder="e.g. Build a landing page for a local cause" data-bounty-posting-target="title">
+            </div>
+            <div class="bounty-field bounty-field--wide">
+              <label for="bounty-organizer">Who runs it <span aria-hidden="true">*</span></label>
+              <input id="bounty-organizer" name="organizer" type="text" required maxlength="120" placeholder="Company, college, or community" data-bounty-posting-target="organizer">
+              <small>The organizer is responsible for judging and paying the prize.</small>
+            </div>
+            <label class="bounty-field">
+              <span>Kind</span>
+              <select name="kind" data-bounty-posting-target="kind">
+                <option>Hackathon</option>
+                <option>Weekend build challenge</option>
+                <option>Paid task</option>
+                <option>Other challenge</option>
+              </select>
+            </label>
+            <label class="bounty-field">
+              <span>Time required</span>
+              <select name="time_required" data-bounty-posting-target="timeRequired">
+                <option>A weekend</option>
+                <option>Up to 2 weeks</option>
+                <option>Up to 4 weeks</option>
+              </select>
+            </label>
+            <label class="bounty-field">
+              <span>Who can enter</span>
+              <select name="audience" data-bounty-posting-target="audience">
+                <option>Anyone</option>
+                <option>Beginners</option>
+                <option>Students</option>
+                <option>Teams</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="bounty-form-grid bounty-form-grid--prize">
+            <div class="bounty-field bounty-field--prize-amount">
+              <label for="bounty-prize">Prize amount</label>
+              <input id="bounty-prize" name="prize_amount" type="number" min="85000" step="1" placeholder="e.g. 85000" aria-describedby="bounty-prize-help" data-bounty-posting-target="prize">
+              <small id="bounty-prize-help" data-bounty-posting-target="prizeHelp">For money prizes, enter at least ₹85,000 (about $1,000). Leave blank for a non-cash prize.</small>
+            </div>
+            <label class="bounty-field bounty-field--currency">
+              <span>Currency</span>
+              <select name="currency" data-bounty-posting-target="currency" data-action="change->bounty-posting#currencyChanged">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </label>
+            <div class="bounty-field bounty-field--full">
+              <label for="bounty-prize-description">About the prize <span aria-hidden="true">*</span></label>
+              <input id="bounty-prize-description" name="prize_description" type="text" required maxlength="180" placeholder="e.g. ₹85,000 shared by 10 teams" data-bounty-posting-target="prizeDescription">
+              <small>How the amount is shared, or what the prize is if it is not money.</small>
+            </div>
+            <label class="bounty-field bounty-field--half">
+              <span>How many win</span>
+              <input name="winner_count" type="number" min="1" max="100" value="1">
+              <small>Number of winning teams.</small>
+            </label>
+            <label class="bounty-field bounty-field--half">
+              <span>Team size</span>
+              <select name="team_size">
+                <option>Solo or 1–4</option>
+                <option>Solo only</option>
+                <option>Teams of 2–4</option>
+                <option>Teams of 2–6</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="bounty-form-grid bounty-form-grid--three">
+            <div class="bounty-field bounty-field--wide">
+              <label for="bounty-entry-url">Entry page</label>
+              <input id="bounty-entry-url" name="entry_url" type="url" placeholder="https://" data-bounty-posting-target="entryUrl">
+              <small>A page where a builder can enter. Leave blank if it is not ready yet.</small>
+            </div>
+            <label class="bounty-field">
+              <span>Last day to enter</span>
+              <input name="deadline" type="date" min="<%= Date.current.iso8601 %>" max="<%= (Date.current + 60.days).iso8601 %>" data-bounty-posting-target="deadline">
+              <small>Choose a date within the next 60 days.</small>
+            </label>
+            <label class="bounty-field">
+              <span>Where</span>
+              <select name="location" data-bounty-posting-target="location">
+                <option>Online</option>
+                <option>In person</option>
+                <option>Hybrid</option>
+              </select>
+            </label>
+            <div class="bounty-field bounty-field--full">
+              <label for="bounty-summary">In short <span aria-hidden="true">*</span></label>
+              <textarea id="bounty-summary" name="summary" rows="4" required maxlength="1200" placeholder="What should builders make, who is it for, and what can they win?" data-bounty-posting-target="summary"></textarea>
+              <small>Two sentences: what a builder does, what they can win, and how to enter.</small>
+            </div>
+            <div class="bounty-field bounty-field--full">
+              <label for="bounty-details">More detail <span class="bounty-field__optional">(optional)</span></label>
+              <textarea id="bounty-details" name="details" rows="5" maxlength="4000" placeholder="Add the rules, judging criteria, timeline, or anything else participants should know." data-bounty-posting-target="details"></textarea>
+            </div>
+          </div>
+
+          <p class="bounty-form-disclaimer">Preview only. This form does not submit or save your proposal, and staff review is not connected yet.</p>
+          <div class="bounty-form-actions">
+            <button class="bounties-button bounties-button--primary" type="submit">Preview proposal <span aria-hidden="true">→</span></button>
+            <%= link_to "Cancel", bounties_path, class: "bounties-button bounties-button--secondary" %>
+          </div>
+        </form>
+
+        <section class="bounty-preview" data-bounty-posting-target="preview" hidden aria-live="polite" aria-labelledby="bounty-preview-title">
+          <p class="bounties-eyebrow">Local draft preview</p>
+          <h2 id="bounty-preview-title" data-bounty-posting-target="previewTitle"></h2>
+          <p class="bounty-preview__meta" data-bounty-posting-target="previewMeta"></p>
+          <p data-bounty-posting-target="previewPrize"></p>
+          <p data-bounty-posting-target="previewExtra"></p>
+          <p data-bounty-posting-target="previewSummary"></p>
+          <p data-bounty-posting-target="previewDetails"></p>
+          <p class="bounty-preview__notice">This is only a local preview. Your proposal was not sent, saved, or submitted for review.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
