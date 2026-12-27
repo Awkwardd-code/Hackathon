@@ -60,6 +60,9 @@ RUN chmod +x bin/* && \
 RUN SECRET_KEY_BASE_DUMMY=1 \
     MONGODB_URI="mongodb+srv://build:build@build.invalid/nexora_build" \
     APP_BASE_URL="https://nexora.invalid" \
+    GOOGLE_CLIENT_ID="build-client" \
+    GOOGLE_CLIENT_SECRET="build-secret" \
+    GOOGLE_REDIRECT_URI="https://nexora.invalid/auth/google_oauth2/callback" \
     ./bin/rails assets:precompile
 
 
