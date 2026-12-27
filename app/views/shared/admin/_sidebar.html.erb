@@ -1,0 +1,32 @@
+<aside class="admin-sidebar" id="admin-sidebar" aria-label="Administrator navigation">
+  <div class="admin-brand">
+    <%= link_to admin_dashboard_path, class: "admin-brand__link", aria: { label: "NEXORA administrator dashboard" } do %>
+      <%= image_tag "nexora-logo.svg", alt: "", class: "admin-brand__logo" %>
+      <span class="admin-brand__wordmark">NEXORA <small>ADMIN</small></span>
+    <% end %>
+  </div>
+  <div class="admin-sidebar__search">
+    <label for="admin-nav-search">Find a page</label>
+    <div><span aria-hidden="true">⌕</span><input id="admin-nav-search" type="search" placeholder="Search navigation" data-admin-navigation-target="search" data-action="input->admin-navigation#filter"></div>
+    <p class="admin-search-status" aria-live="polite" data-admin-navigation-target="searchStatus"></p>
+  </div>
+  <nav class="admin-nav" aria-label="Administrator workspace">
+    <% @admin_navigation_groups.each do |group| %>
+      <% active_group = group[:items].any? { |_, path| admin_nav_active?(path) } %>
+      <details class="admin-nav__group" data-admin-navigation-target="group" <%= "open" if active_group %>>
+        <summary><span><%= group[:title] %></span><i aria-hidden="true">⌄</i></summary>
+        <div class="admin-nav__items">
+          <% group[:items].each do |label, path| %>
+            <%= link_to path, class: ["admin-nav__link", ("is-active" if admin_nav_active?(path))], data: { admin_navigation_target: "link", search: "#{group[:title]} #{label}".downcase, action: "click->admin-navigation#closeMobile" }, aria: { current: ("page" if admin_nav_active?(path)) } do %>
+              <span class="admin-nav__dot" aria-hidden="true"></span><span><%= label %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+  </nav>
+  <div class="admin-sidebar__footer">
+    <span class="admin-avatar admin-avatar--small"><%= admin_initials(current_user.full_name, current_user.email) %></span>
+    <span class="admin-sidebar__identity"><strong><%= current_user.full_name.presence || "Administrator" %></strong><small>Administrator</small></span>
+  </div>
+</aside>

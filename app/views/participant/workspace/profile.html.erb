@@ -1,0 +1,32 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Tell the community what you’re building.", description: "Keep your public-facing details current and make it easier to collaborate." %>
+  <div class="pd-profile-layout">
+    <section class="pd-panel pd-profile-card">
+      <% if @user.profile_image.present? %>
+        <img class="pd-avatar pd-avatar--profile" src="<%= @user.profile_image %>" alt="<%= @user.full_name %> profile photo">
+      <% else %>
+        <span class="pd-avatar pd-avatar--profile"><%= @user.full_name.to_s.split.map { |part| part.first }.first(2).join.upcase %></span>
+      <% end %>
+      <h2><%= @user.full_name %></h2>
+      <p><%= @user.username.present? ? "@#{@user.username}" : "NEXORA participant" %></p>
+      <div class="pd-profile-progress__meter"><div><span>Profile completion</span><strong><%= @profile_completion %>%</strong></div><progress value="<%= @profile_completion %>" max="100"></progress></div>
+      <p class="pd-muted">Profile photos are stored through the shared media service. Location, education, skills, experience, and social links are not stored on the current user model.</p>
+    </section>
+    <section class="pd-panel">
+      <h2>Profile details</h2>
+      <% if @user.errors.any? %>
+        <div class="pd-toast pd-toast--error" role="alert"><%= @user.errors.full_messages.to_sentence %></div>
+      <% end %>
+      <%= form_with url: dashboard_profile_path, method: :patch, class: "pd-form" do %>
+        <label>Full name<input name="full_name" value="<%= @user.full_name %>" maxlength="120" required autocomplete="name"></label>
+        <label>Username<input name="username" value="<%= @user.username %>" minlength="3" maxlength="40" pattern="[A-Za-z0-9_]{3,40}" autocomplete="username" placeholder="your_handle"><small>Use 3–40 letters, numbers, or underscores.</small></label>
+        <label>Email address<input value="<%= @user.email %>" readonly aria-describedby="profile-email-help"></label>
+        <small id="profile-email-help">Email changes require a verified account-security flow.</small>
+        <%= render "shared/media_upload", purpose: "profile_image", input_id: "profile-image-upload", field_name: "profile_media_id", media_id: @user.profile_media_id, image_url: @user.profile_image, label: "Profile photo" %>
+        <label>Phone number<input name="phone_number" type="tel" value="<%= @user.phone_number %>" autocomplete="tel"></label>
+        <label>Biography<textarea name="bio" rows="5" maxlength="1000" placeholder="A little about what you love building..."><%= @user.bio %></textarea></label>
+        <button class="pd-button" type="submit">Save profile</button>
+      <% end %>
+    </section>
+  </div>
+</div>

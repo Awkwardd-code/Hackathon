@@ -1,0 +1,22 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Your event journey.", description: "Keep track of events you join and what's coming up next." %>
+  <% if @registrations.any? %>
+    <div class="pd-card-grid">
+      <% @registrations.each do |registration| %>
+        <article class="pd-panel">
+          <span class="pd-pill"><%= registration.status.to_s.titleize %></span>
+          <% if registration.is_demo? %><span class="pd-pill">Demo</span><% end %>
+          <h2><%= registration.hackathon&.title || "Hackathon unavailable" %></h2>
+          <p><%= registration.team&.name || "Individual registration" %></p>
+          <p class="pd-muted">Registered <%= registration.created_at&.to_date&.to_fs(:long) || "recently" %></p>
+          <% if registration.hackathon %><%= link_to "View event", dashboard_hackathon_path(registration.hackathon), class: "pd-text-link" %><% end %>
+          <%= link_to "Registration details", participant_registration_path(registration), class: "pd-text-link" %>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="pd-panel">
+      <%= render "participant/shared/empty_state", title: "No registrations yet", description: "Events you join will appear here with their registration status and team.", icon: "▤", link: link_to("Explore published hackathons", dashboard_hackathons_path, class: "pd-button pd-button--secondary") %>
+    </div>
+  <% end %>
+</div>

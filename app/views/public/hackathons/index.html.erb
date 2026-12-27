@@ -8,13 +8,13 @@
           <h1 id="hackathons-title">Hackathons</h1>
           <p>Find your next challenge, meet your people, and turn an idea into something real.</p>
         </div>
-        <div class="hackathons-hero__stats" aria-label="Sample event overview">
-          <span><strong><%= @open_events.size + 1 %></strong> open for registration</span>
+        <div class="hackathons-hero__stats" aria-label="Published event overview">
+          <span><strong><%= @open_events.size + (@featured_event ? 1 : 0) %></strong> open for registration</span>
           <span><strong><%= @soon_events.size %></strong> opening soon</span>
           <span><strong><%= @past_events.size %></strong> in the archive</span>
         </div>
       </div>
-      <p class="hackathons-demo-note"><span aria-hidden="true">i</span> Sample showcase — these events are illustrative, not live listings.</p>
+      <p class="hackathons-demo-note"><span aria-hidden="true">i</span> Only approved and published community events are listed here.</p>
     </div>
   </section>
 
@@ -35,6 +35,7 @@
             <button class="hackathons-filter is-active" type="button" aria-pressed="true" data-mode="all" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton">All</button>
             <button class="hackathons-filter" type="button" aria-pressed="false" data-mode="online" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton">Online</button>
             <button class="hackathons-filter" type="button" aria-pressed="false" data-mode="in-person" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton">In person</button>
+            <button class="hackathons-filter" type="button" aria-pressed="false" data-mode="hybrid" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton">Hybrid</button>
             <button class="hackathons-filter hackathons-filter--open" type="button" aria-pressed="false" data-mode="open" data-action="click->hackathon-filter#selectMode" data-hackathon-filter-target="modeButton"><span aria-hidden="true"></span> Open now</button>
           </div>
           <label class="hackathons-topic">
@@ -50,7 +51,7 @@
       </div>
 
       <div class="hackathons-results-heading">
-        <p aria-live="polite"><strong data-hackathon-filter-target="count"><%= @events.size %></strong> sample hackathons</p>
+        <p aria-live="polite"><strong data-hackathon-filter-target="count"><%= @events.size %></strong> hackathons</p>
         <button class="hackathons-clear" type="button" data-action="click->hackathon-filter#clear" data-hackathon-filter-target="clear" hidden>Clear filters</button>
       </div>
 
@@ -60,21 +61,20 @@
             <p class="hackathons-section-kicker">Spotlight</p>
             <h2 id="hackathons-featured-title">Open for registration</h2>
           </div>
-          <span class="hackathons-section-count"><%= @open_events.size + 1 %> events</span>
+          <span class="hackathons-section-count"><%= @open_events.size + (@featured_event ? 1 : 0) %> events</span>
         </div>
-        <article class="hackathon-featured" data-hackathon-filter-target="event" data-status="<%= @featured_event[:status] %>" data-mode="<%= @featured_event[:mode] %>" data-topics="<%= @featured_event[:topic].join('|').downcase %>" data-search="<%= [@featured_event[:title], @featured_event[:organizer], @featured_event[:topic].join(' ')].join(' ').downcase %>">
-          <div class="hackathon-featured__copy">
-            <span class="hackathon-status"><span></span> Registration open</span>
-            <p class="hackathon-featured__organizer"><%= @featured_event[:organizer] %> <span>·</span> Online</p>
-            <h3><%= @featured_event[:title] %></h3>
-            <p class="hackathon-featured__date"><%= @featured_event[:date] %></p>
-            <div class="hackathon-featured__actions">
-              <%= link_to "Explore event", hackathon_path(@featured_event[:id]), class: "hackathons-button hackathons-button--primary" %>
-              <span>Sample event</span>
+        <% if @featured_event %>
+          <article class="hackathon-featured" data-hackathon-filter-target="event" data-status="<%= @featured_event[:status] %>" data-mode="<%= @featured_event[:mode] %>" data-topics="<%= @featured_event[:topic].join('|').downcase %>" data-search="<%= [@featured_event[:title], @featured_event[:organizer], @featured_event[:topic].join(' ')].join(' ').downcase %>">
+            <div class="hackathon-featured__copy">
+              <span class="hackathon-status"><span></span> Registration open</span>
+              <p class="hackathon-featured__organizer"><%= @featured_event[:organizer] %> <span>·</span> <%= @featured_event[:mode].humanize %></p>
+              <h3><%= @featured_event[:title] %></h3>
+              <p class="hackathon-featured__date"><%= @featured_event[:date] %></p>
+              <div class="hackathon-featured__actions"><%= link_to "Explore event", hackathon_path(@featured_event[:id]), class: "hackathons-button hackathons-button--primary" %></div>
             </div>
-          </div>
-          <%= image_tag @featured_event[:image], class: "hackathon-featured__image", alt: "", fetchpriority: "high" %>
-        </article>
+            <%= image_tag @featured_event[:image], class: "hackathon-featured__image", alt: "", fetchpriority: "high" %>
+          </article>
+        <% end %>
         <div class="hackathons-grid hackathons-grid--open">
           <% @open_events.each do |event| %>
             <%= render "event_card", event: event %>
@@ -96,6 +96,11 @@
             <%= render "event_card", event: event %>
           <% end %>
         </div>
+      </section>
+
+      <section class="hackathons-section" aria-labelledby="hackathons-closed-title" data-hackathon-filter-target="section">
+        <div class="hackathons-section-heading"><div><p class="hackathons-section-kicker">Still worth exploring</p><h2 id="hackathons-closed-title">Registration closed</h2><p class="hackathons-section-description">Published events that are no longer accepting registrations.</p></div><span class="hackathons-section-count"><%= @closed_events.size %> events</span></div>
+        <div class="hackathons-grid"><% @closed_events.each do |event| %><%= render "event_card", event: event %><% end %></div>
       </section>
 
       <section class="hackathons-section hackathons-archive" aria-labelledby="hackathons-past-title" data-hackathon-filter-target="section">

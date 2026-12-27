@@ -1,0 +1,22 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Grow a skill. Make a thing.", description: "Keep learning in context with NEXORA's existing skill paths." %>
+  <div class="pd-learning-callout">
+    <span class="pd-learning-callout__icon" aria-hidden="true">✳</span>
+    <div><p class="pd-eyebrow">ALREADY AVAILABLE</p><h2>Portfolio: turn your work into a story</h2><p>The existing Portfolio lessons and quizzes remain available. Learning progress is not currently persisted to your participant account.</p></div>
+    <% if @portfolio %><%= link_to "Continue course", skill_path(@portfolio[:slug]), class: "pd-button pd-button--light" %><% end %>
+  </div>
+  <div class="pd-section-heading"><div><p class="pd-eyebrow">SKILL CATALOG</p><h2>Explore a learning path</h2></div></div>
+  <% Public::SkillsController::SKILL_CATEGORIES.each do |category| %>
+    <section class="pd-panel pd-skill-category">
+      <div class="pd-section-heading"><div><h2><%= category[:name] %></h2><p><%= category[:skills].length %> learning paths</p></div></div>
+      <div class="pd-skill-grid">
+        <% category[:skills].each do |name, description, icon| %>
+          <% slug = name.parameterize %>
+          <%= link_to skill_path(slug), class: "pd-skill-card" do %>
+            <span class="pd-skill-card__icon"><%= icon %></span><span><strong><%= name %></strong><small><%= description %></small></span><b aria-hidden="true">→</b>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

@@ -1,1 +1,24 @@
-<%# Intentionally blank placeholder; page content is outside the current scope. %>
+<% content_for :title, "#{@organization.name} | NEXORA" %>
+<main class="public-directory">
+  <p class="public-directory__eyebrow"><%= link_to "Organizations", organizations_path %></p>
+  <header class="public-directory__header">
+    <h1><%= @organization.name %></h1>
+    <p><%= @organization.description.presence || "A community organization on NEXORA." %></p>
+  </header>
+  <section aria-labelledby="organization-hackathons-title">
+    <h2 id="organization-hackathons-title">Published hackathons</h2>
+    <% if @hackathons.any? %>
+      <div class="public-directory__grid">
+        <% @hackathons.each do |hackathon| %>
+          <article class="public-directory__card">
+            <h3><%= link_to hackathon.title, hackathon_path(hackathon.slug) %></h3>
+            <p><%= hackathon.short_description.presence || hackathon.description %></p>
+            <%= link_to "Explore event", hackathon_path(hackathon.slug), class: "public-directory__link" %>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="public-directory__empty">No published hackathons are available.</p>
+    <% end %>
+  </section>
+</main>

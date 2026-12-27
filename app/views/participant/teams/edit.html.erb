@@ -1,0 +1,11 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Team settings", description: "Update the team name, description, and logo." %>
+  <section class="pd-panel">
+    <%= form_with model: @team, url: participant_team_path(@team), method: :patch, scope: :team, class: "pd-form" do |form| %>
+      <%= form.label :name %><%= form.text_field :name, required: true, maxlength: 100 %>
+      <%= form.label :description %><%= form.text_area :description, rows: 4, maxlength: 2_000 %>
+      <%= render "shared/media_upload", purpose: "team_logo", input_id: "team-logo-upload", field_name: "team[logo_media_id]", media_id: @team.logo_media_id, image_url: @logo_asset&.secure_url, label: "Team logo" %>
+      <%= form.submit "Save team", class: "pd-button pd-button--primary" %>
+    <% end %>
+  </section>
+</div>

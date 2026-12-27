@@ -1,0 +1,33 @@
+<% form_url = project.persisted? ? participant_project_path(project) : participant_projects_path %>
+<%= form_with model: project, url: form_url, scope: :project, class: "pd-form" do |form| %>
+  <% if @project_errors.present? %><div class="pd-toast pd-toast--error" role="alert"><%= @project_errors.to_sentence %></div><% end %>
+  <% unless project.persisted? %>
+    <%= form.label :hackathon_id, "Hackathon registration" %>
+    <%= form.collection_select :hackathon_id, @hackathons, :id, ->(hackathon) { hackathon.title }, { selected: @selected_hackathon_id, prompt: "Choose a confirmed registration" }, required: true %>
+    <% if @teams.any? %>
+      <%= form.label :team_id, "Team (leave blank for an individual project)" %>
+      <%= form.collection_select :team_id, @teams, :id, :name, { selected: params.dig(:project, :team_id), include_blank: "Individual project" } %>
+    <% end %>
+  <% end %>
+  <%= form.label :title %><%= form.text_field :title, required: true, maxlength: 160 %>
+  <%= form.label :short_description %><%= form.text_field :short_description, maxlength: 300 %>
+  <%= form.label :description %><%= form.text_area :description, rows: 6, maxlength: 20_000 %>
+  <%= form.label :problem_statement %><%= form.text_area :problem_statement, rows: 4, maxlength: 2_000 %>
+  <%= form.label :proposed_solution %><%= form.text_area :proposed_solution, rows: 4, maxlength: 2_000 %>
+  <%= form.label :innovation %><%= form.text_area :innovation, rows: 3, maxlength: 2_000 %>
+  <%= form.label :technical_implementation %><%= form.text_area :technical_implementation, rows: 4, maxlength: 20_000 %>
+  <%= form.label :technology_stack, "Technology stack (comma-separated)" %>
+  <%= form.text_field :technology_stack, value: Array(project.technology_stack).join(", "), name: "project[technology_stack][]", maxlength: 500 %>
+  <%= form.label :target_audience %><%= form.text_area :target_audience, rows: 3, maxlength: 2_000 %>
+  <%= form.label :expected_impact %><%= form.text_area :expected_impact, rows: 3, maxlength: 2_000 %>
+  <%= form.label :repository_url %><%= form.url_field :repository_url, maxlength: 2_000 %>
+  <%= form.label :demo_url %><%= form.url_field :demo_url, maxlength: 2_000 %>
+  <%= form.label :presentation_url %><%= form.url_field :presentation_url, maxlength: 2_000 %>
+  <%= form.label :video_url %><%= form.url_field :video_url, maxlength: 2_000 %>
+  <%= render "shared/media_upload", purpose: "project_cover", input_id: "project-cover-upload", field_name: "project[cover_media_id]", media_id: project.cover_media_id, image_url: @cover_asset&.secure_url, label: "Cover image" %>
+  <% Array(@image_assets).each do |asset| %><%= hidden_field_tag "project[image_media_ids][]", asset.id %><% end %>
+  <%= render "shared/media_upload", purpose: "project_image", input_id: "project-image-upload", field_name: "project[image_media_ids][]", media_id: nil, image_url: nil, label: "Project images", multiple: true %>
+  <% Array(@document_assets).each do |asset| %><%= hidden_field_tag "project[document_media_ids][]", asset.id %><% end %>
+  <%= render "shared/media_upload", purpose: "project_document", input_id: "project-document-upload", field_name: "project[document_media_ids][]", media_id: nil, image_url: nil, label: "Project documents (PDF)", accept: "application/pdf", multiple: true, preview: false %>
+  <div class="pd-form__actions"><%= form.submit project.persisted? ? "Save draft" : "Create project draft", class: "pd-button pd-button--primary" %><%= link_to "Cancel", project.persisted? ? participant_project_path(project) : dashboard_projects_path, class: "pd-button pd-button--secondary" %></div>
+<% end %>

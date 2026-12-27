@@ -1,0 +1,11 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Celebrate the things you make happen.", description: "Your milestones, awards, and earned badges belong here." %>
+  <div class="pd-achievement-summary">
+    <article><span>✦</span><small>Badges earned</small><strong>—</strong><p>Not tracked yet</p></article>
+    <article><span>◈</span><small>Competition awards</small><strong>—</strong><p>Not tracked yet</p></article>
+    <article><span>◎</span><small>Community points</small><strong>—</strong><p>Not tracked yet</p></article>
+  </div>
+  <div class="pd-panel">
+    <%= render "participant/shared/empty_state", title: "Your achievement shelf is waiting", description: "This project does not yet have achievement, certificate, or points-history records. Nothing is fabricated for this view.", icon: "✦", link: link_to("Find your next challenge", dashboard_hackathons_path, class: "pd-button pd-button--secondary") %>
+  </div>
+</div>

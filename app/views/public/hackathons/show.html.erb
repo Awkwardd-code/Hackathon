@@ -6,7 +6,7 @@
       <div class="hackathon-detail__card">
         <%= image_tag @event[:image], class: "hackathon-detail__image", alt: "" %>
         <div class="hackathon-detail__content">
-          <p class="hackathons-eyebrow"><%= @event[:organizer] %> <span>·</span> <%= @event[:mode] == "online" ? "Virtual" : "In person" %></p>
+          <p class="hackathons-eyebrow"><%= @event[:organizer] %> <span>·</span> <%= { "online" => "Virtual", "hybrid" => "Hybrid", "in-person" => "In person" }.fetch(@event[:mode], "Format not set") %></p>
           <h1><%= @event[:title] %></h1>
           <p class="hackathon-detail__date"><%= @event[:date] %></p>
           <p class="hackathon-detail__description"><%= @event[:description] %></p>
@@ -16,9 +16,47 @@
             <% end %>
           </div>
           <div class="hackathon-detail__notice">
-            <strong>Sample event</strong>
-            <p>This is an illustrative listing. Registration and event details are not available.</p>
+            <% if @event[:preview] %>
+              <strong>Private preview</strong>
+              <p>This saved draft is visible only to its authorized organization members and is not published.</p>
+            <% elsif @event[:live] %>
+              <strong>Published event</strong>
+              <p>This event is publicly listed. Registration eligibility and deadlines are checked by the server.</p>
+            <% end %>
           </div>
+          <% if (hackathon = @event[:hackathon]) %>
+            <section class="hackathon-detail__configuration">
+              <h2>About the event</h2>
+              <p><%= hackathon.description %></p>
+              <h2>Schedule</h2>
+              <dl>
+                <dt>Registration opens</dt><dd><%= hackathon.registration_opens_at&.to_fs(:long) || "Not announced" %></dd>
+                <dt>Registration deadline</dt><dd><%= hackathon.registration_closes_at&.to_fs(:long) || "Not announced" %></dd>
+                <dt>Submission deadline</dt><dd><%= hackathon.submission_deadline&.to_fs(:long) || "Not announced" %></dd>
+                <dt>Time zone</dt><dd><%= hackathon.timezone.presence || "Not specified" %></dd>
+                <dt>Location</dt><dd><%= [hackathon.venue, hackathon.city, hackathon.country].compact_blank.join(", ").presence || (hackathon.event_url.present? ? "Online" : "Not announced") %></dd>
+              </dl>
+              <% participation = hackathon.participation_settings || {} %>
+              <% if participation.any? %><h2>Participation and eligibility</h2><p><%= participation["mode"].to_s.humanize %> · Team size <%= participation["minimum_team_size"] || 1 %>–<%= participation["maximum_team_size"] || 4 %></p><p><%= participation["eligibility"] %></p><% end %>
+              <% if hackathon.submission_settings["requirements"].present? %><h2>Submission requirements</h2><p><%= hackathon.submission_settings["requirements"] %></p><% end %>
+              <% if Array(hackathon.judging_settings["criteria"]).any? %><h2>Judging criteria</h2><ul><% hackathon.judging_settings["criteria"].each do |criterion| %><li><%= criterion["name"] %><% if criterion["weight"].present? %> · <%= criterion["weight"] %>%<% end %></li><% end %></ul><% end %>
+              <% if Array(hackathon.awards).any? %><h2>Awards</h2><ul><% hackathon.awards.each do |award| %><li><%= [award["place"], award["title"], award["amount"], award["currency"]].compact.join(" · ") %></li><% end %></ul><% end %>
+              <% if Array(hackathon.sponsors).any? %><h2>Sponsors and partners</h2><p><%= hackathon.sponsors.map { |sponsor| sponsor["name"] }.compact.join(", ") %></p><% end %>
+              <% if Array(hackathon.faqs).any? %><h2>Frequently asked questions</h2><% hackathon.faqs.each do |faq| %><h3><%= faq["question"] %></h3><p><%= faq["answer"] %></p><% end %><% end %>
+              <% if current_user&.role == "participant" && hackathon.registration_status == "open" %>
+                <% if participation["mode"] == "teams" %>
+                  <%= link_to "Create a team", new_participant_team_path(hackathon_id: hackathon.id), class: "hackathons-button hackathons-button--primary" %>
+                <% else %>
+                  <%= link_to "Register for this hackathon", participant_new_hackathon_registration_path(hackathon.id), class: "hackathons-button hackathons-button--primary" %>
+                  <% if participation["mode"] == "teams_or_individuals" %><%= link_to "Create a team instead", new_participant_team_path(hackathon_id: hackathon.id), class: "hackathons-button hackathons-button--secondary" %><% end %>
+                <% end %>
+              <% elsif hackathon.registration_status == "soon" %>
+                <p>Registration opens <%= hackathon.registration_opens_at&.to_fs(:long) %>.</p>
+              <% elsif hackathon.registration_status == "closed" %>
+                <p>Registration is closed.</p>
+              <% end %>
+            </section>
+          <% end %>
           <%= link_to "Back to all hackathons", hackathons_path, class: "hackathons-button hackathons-button--primary" %>
         </div>
       </div>

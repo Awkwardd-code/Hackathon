@@ -1,0 +1,35 @@
+<%= render "shared/admin/page_header" %>
+<section class="admin-stats-grid admin-stats-grid--five">
+  <% [["Total users", @account_counts[:total]], ["Active", @account_counts[:active]], ["Pending verification", @account_counts[:pending]], ["Suspended", @account_counts[:suspended]], ["Deactivated", @account_counts[:deactivated]]].each do |label, count| %>
+    <%= render "shared/admin/stat_card", label: label, value: number_with_delimiter(count), note: "Current account records" %>
+  <% end %>
+</section>
+<section class="admin-panel admin-user-directory">
+  <div class="admin-panel__heading"><div><h2><%= @role_filter ? @role_filter.titleize.pluralize : "All accounts" %></h2><p><%= number_with_delimiter(@total_count) %> matching records · showing <%= @users.length %> per page</p></div></div>
+  <%= form_with url: admin_users_path, method: :get, class: "admin-filter-bar" do %>
+    <% if @role_filter %><%= hidden_field_tag :role_filter, @role_filter %><% end %>
+    <label class="admin-filter-search">Search accounts<%= search_field_tag :q, @query, placeholder: "Name, username, or email" %></label>
+    <% unless @role_filter %><label>Account type<%= select_tag :role_filter, options_for_select([["All types", ""]] + User::ROLES.map { |role| [role.titleize, role] }, @role_filter), name: :role_filter %></label><% end %>
+    <label>Verification<%= select_tag :verification, options_for_select([["Any", ""], ["Verified", "verified"], ["Unverified", "unverified"]], @verification_filter) %></label>
+    <label>Account status<%= select_tag :status, options_for_select([["Any status", ""]] + User::ACCOUNT_STATUSES.map { |status| [status.humanize, status] }, @status_filter) %></label>
+    <label>Registration date<%= select_tag :registered, options_for_select([["Any time", ""], ["Last 30 days", "30d"], ["Last year", "365d"]], @registration_filter) %></label>
+    <label>Activity<%= select_tag :activity, options_for_select([["Any activity", ""], ["Active in 30 days", "active_30d"], ["Inactive in 30 days", "inactive_30d"]], @activity_filter) %></label>
+    <%= submit_tag "Apply filters", class: "admin-button admin-button--primary" %>
+    <%= link_to "Clear", @role_filter ? admin_users_path(role_filter: @role_filter) : admin_users_path, class: "admin-button admin-button--secondary" %>
+  <% end %>
+  <div class="admin-responsive-table">
+    <table class="admin-table admin-user-table">
+      <thead><tr><th>Account</th><th>Username</th><th>Account type</th><th>Registered</th><th>Verified</th><th>Status</th><th>Last active</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody><% @users.each do |user| %><tr>
+        <td><div class="admin-user-cell"><span class="admin-avatar admin-avatar--table"><%= admin_initials(user.full_name, user.email) %></span><span><strong><%= user.full_name %></strong><small><%= user.email %></small></span></div></td>
+        <td><%= user.username.presence || "—" %></td><td><%= user.role.humanize %></td>
+        <td><%= admin_date(user.created_at) %></td><td><%= user.email_verified? ? "Verified" : "Unverified" %></td>
+        <td><%= render "shared/admin/status_badge", status: user.account_status %></td>
+        <td><%= admin_date(user.last_login_at) %></td>
+        <td><%= link_to "Review", admin_user_path(user), class: "admin-table-action" %></td>
+      </tr><% end %></tbody>
+    </table>
+    <% if @users.empty? %><%= render "shared/admin/empty_state", title: "No accounts match these filters", description: "Try a broader search or clear one of the account filters." %><% end %>
+  </div>
+  <% if @total_pages > 1 %><nav class="admin-pagination" aria-label="User pages"><span>Page <%= @page %> of <%= @total_pages %></span><div><%= link_to "Previous", admin_users_path(@filter_params.merge(page: @page - 1)), aria: { disabled: (@page == 1).to_s } %><%= link_to "Next", admin_users_path(@filter_params.merge(page: @page + 1)), aria: { disabled: (@page == @total_pages).to_s } %></div></nav><% end %>
+</section>

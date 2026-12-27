@@ -1,0 +1,65 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Join #{@hackathon.title}", description: "Complete the event requirements to save your registration." %>
+  <% if @registration_errors.present? %>
+    <div class="pd-toast pd-toast--error" role="alert"><%= @registration_errors.to_sentence %></div>
+  <% end %>
+  <% unless @eligibility.success? %>
+    <div class="pd-info-note"><strong>Registration needs attention</strong><p><%= @eligibility.code.to_s.humanize %>. You can still review this form; the server will confirm eligibility when you submit.</p></div>
+  <% end %>
+  <section class="pd-panel">
+    <%= form_with url: participant_hackathon_registrations_path(@hackathon.id), scope: :registration, method: :post, class: "pd-form" do |form| %>
+      <% allowed_modes = @hackathon.participation_settings["mode"] %>
+      <% team_mode = @participation_type == "team" %>
+      <% if allowed_modes == "teams_or_individuals" %>
+        <%= form.label :participation_type, "Participation type" %>
+        <%= form.select :participation_type, [["Individual", "individual"], ["Team", "team"]], { selected: @participation_type }, required: true %>
+      <% else %>
+        <%= form.hidden_field :participation_type, value: @participation_type %>
+      <% end %>
+      <% if %w[teams teams_or_individuals].include?(allowed_modes) %>
+        <% team_selection_options = team_mode ? { prompt: "Choose a team", selected: params[:team_id] || params.dig(:registration, :team_id) } : { include_blank: "No team selected", selected: params[:team_id] || params.dig(:registration, :team_id) } %>
+        <%= form.label :team_id, "Your team" %>
+        <%= form.collection_select :team_id, @teams, :id, :name, team_selection_options, required: team_mode %>
+        <% if @teams.empty? %>
+          <p class="pd-muted">Create a team for this hackathon before registering.</p>
+          <%= link_to "Create a team", new_participant_team_path(hackathon_id: @hackathon.id), class: "pd-button pd-button--secondary" %>
+        <% end %>
+      <% end %>
+
+      <% Array(@hackathon.participation_settings["registration_questions"]).each_with_index do |question, index| %>
+        <%= label_tag "registration_answers_#{index}", question %>
+        <%= text_area_tag "registration[answers][#{question}]", params.dig(:registration, :answers, question), id: "registration_answers_#{index}", rows: 3, maxlength: 2_000 %>
+      <% end %>
+
+      <% if Array(@hackathon.participation_settings["required_documents"]).any? %>
+        <p class="pd-muted">Required documents: <%= Array(@hackathon.participation_settings["required_documents"]).join(", ") %></p>
+      <% end %>
+      <% if @hackathon.participation_settings["eligibility"].present? %>
+        <div class="pd-info-note"><strong>Eligibility</strong><p><%= @hackathon.participation_settings["eligibility"] %></p></div>
+        <%= form.label :eligibility_confirmed, class: "pd-checkbox" do %>
+          <%= form.check_box :eligibility_confirmed, required: true %>
+          <span>I confirm that I meet the eligibility requirements above.</span>
+        <% end %>
+      <% end %>
+      <%= render "shared/media_upload",
+        purpose: "registration_document",
+        input_id: "registration-document-upload",
+        field_name: "registration[document_media_ids][]",
+        media_id: nil,
+        image_url: nil,
+        label: "Registration documents (PDF)",
+        accept: "application/pdf",
+        multiple: true,
+        preview: false,
+        success_message: "Document uploaded. Submit the form to complete registration." %>
+      <%= form.label :terms_accepted, class: "pd-checkbox" do %>
+        <%= form.check_box :terms_accepted, required: true %>
+        <span>I agree to the participation terms and event rules.</span>
+      <% end %>
+      <div class="pd-form__actions">
+        <%= form.submit "Submit registration", class: "pd-button pd-button--primary", disabled: (%w[teams teams_or_individuals].include?(allowed_modes) && team_mode && @teams.empty?) %>
+        <%= link_to "Cancel", dashboard_hackathons_path, class: "pd-button pd-button--secondary" %>
+      </div>
+    <% end %>
+  </section>
+</div>

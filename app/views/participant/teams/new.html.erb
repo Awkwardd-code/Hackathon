@@ -1,0 +1,19 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Start a team", description: "Choose a published team-based hackathon and invite your collaborators." %>
+  <section class="pd-panel">
+    <% if @hackathons.empty? %>
+      <%= render "participant/shared/empty_state", title: "No team registrations are open", description: "When a published team event is accepting registrations, it will be available here.", link: link_to("Explore hackathons", dashboard_hackathons_path, class: "pd-button pd-button--secondary") %>
+    <% else %>
+      <%= form_with url: participant_teams_path, scope: :team, class: "pd-form" do |form| %>
+        <%= form.label :hackathon_id, "Hackathon" %>
+        <%= form.collection_select :hackathon_id, @hackathons, :id, :title, { selected: params[:hackathon_id], prompt: "Choose a hackathon" }, required: true %>
+        <%= form.label :name, "Team name" %>
+        <%= form.text_field :name, required: true, maxlength: 100, autocomplete: "organization" %>
+        <%= form.label :description, "What are you building?" %>
+        <%= form.text_area :description, rows: 4, maxlength: 2_000 %>
+        <%= render "shared/media_upload", purpose: "team_logo", input_id: "team-logo-upload", field_name: "team[logo_media_id]", media_id: nil, image_url: nil, label: "Team logo" %>
+        <%= form.submit "Create team", class: "pd-button pd-button--primary" %>
+      <% end %>
+    <% end %>
+  </section>
+</div>

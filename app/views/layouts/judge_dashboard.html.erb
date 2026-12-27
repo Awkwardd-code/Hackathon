@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for(:title) || "#{@page&.first || "Judge workspace"} | NEXORA" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <%= favicon_link_tag "nexora-logo.svg", type: "image/svg+xml" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "workspace_dashboards", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="workspace-dashboard judge-workspace">
+    <a class="wd-skip" href="#workspace-main">Skip to workspace content</a>
+    <div class="wd-app" data-controller="workspace-nav" data-action="keydown@window->workspace-nav#keydown turbo:visit@document->workspace-nav#startLoading turbo:load@document->workspace-nav#finishLoading turbo:fetch-request-error@document->workspace-nav#requestFailed">
+      <%= render "shared/dashboard_workspaces/sidebar" %>
+      <div class="wd-shell">
+        <%= render "shared/dashboard_workspaces/topbar" %>
+        <% if flash[:alert].present? %><div class="wd-flash wd-flash--error" role="alert"><%= flash[:alert] %></div><% end %>
+        <% if flash[:notice].present? %><div class="wd-flash" role="status"><%= flash[:notice] %></div><% end %>
+        <div class="wd-flash wd-flash--error" hidden role="alert" data-workspace-nav-target="loadError">The page could not be loaded. <button type="button" data-action="workspace-nav#retry">Retry</button></div>
+        <%= render "shared/dashboard_workspaces/loading_skeleton" %>
+        <main class="wd-main" id="workspace-main" aria-busy="false" data-workspace-nav-target="main">
+          <%= yield %>
+        </main>
+        <footer class="wd-footer"><span>© <%= Date.current.year %> NEXORA</span><span>Judge workspace</span></footer>
+      </div>
+    </div>
+  </body>
+</html>

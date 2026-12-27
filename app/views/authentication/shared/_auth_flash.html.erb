@@ -1,0 +1,8 @@
+<% if flash[:alert].present? %>
+  <%= render "authentication/shared/auth_notice", message: flash[:alert], role: "alert" %>
+<% elsif flash[:notice].present? %>
+  <div class="auth-notice auth-notice--success" role="status">
+    <span class="auth-notice__icon" aria-hidden="true">✓</span>
+    <p><%= flash[:notice] %></p>
+  </div>
+<% end %>

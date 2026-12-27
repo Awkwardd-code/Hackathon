@@ -1,0 +1,8 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Create a project draft", description: "Your draft stays private to you and your active team until it is submitted." %>
+  <% if @hackathons.empty? %>
+    <section class="pd-panel"><%= render "participant/shared/empty_state", title: "A confirmed registration is required", description: "Register for a published hackathon before starting its project draft.", link: link_to("Explore hackathons", dashboard_hackathons_path, class: "pd-button pd-button--secondary") %></section>
+  <% else %>
+    <section class="pd-panel"><%= render "form", project: @project %></section>
+  <% end %>
+</div>

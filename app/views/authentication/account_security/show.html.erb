@@ -1,0 +1,39 @@
+<% content_for :title, "Account security | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner auth-panel__inner--registration">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "YOUR ACCOUNT",
+        title: "Security and sessions",
+        description: "Review the devices currently signed in to your account." %>
+
+      <%= render "authentication/shared/auth_flash" %>
+
+      <% if @sessions.empty? %>
+        <p>No active sessions were found.</p>
+      <% else %>
+        <ul class="auth-next-steps">
+          <% @sessions.each do |authentication_session| %>
+            <li>
+              <strong><%= authentication_session.device_information.presence || "Signed-in device" %></strong>
+              <span><%= authentication_session.last_activity_at&.to_fs(:long) || "Activity not recorded" %></span>
+              <% if session[:authentication_session_id].to_s == authentication_session.id.to_s %>
+                <span>Current session</span>
+              <% else %>
+                <%= button_to "Sign out this session",
+                  authentication_account_security_session_path(authentication_session.id),
+                  method: :delete, class: "auth-text-link" %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <%= button_to "Sign out all sessions", authentication_account_security_sessions_path,
+        method: :delete, class: "auth-button auth-button--primary" %>
+      <%= link_to "Back to your dashboard", dashboard_path_for(current_user), class: "auth-back-link" %>
+    </div>
+  </section>
+</div>

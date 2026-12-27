@@ -1,0 +1,97 @@
+<% actions = capture do %>
+  <%= link_to "Refresh", request.fullpath, class: "admin-button admin-button--secondary" %>
+  <details class="admin-quick-actions"><summary class="admin-button admin-button--primary">Quick actions <span aria-hidden="true">⌄</span></summary><div><%= link_to "Review announcements", "/admin/communications/announcements" %><%= link_to "Review organization", "/admin/organizations" %><%= link_to "Review judge accounts", "/admin/judges" %><%= link_to "Review hackathons", "/admin/hackathons" %><%= link_to "Manage users", admin_users_path %><%= link_to "View reports", "/admin/reports" %><%= link_to "Open audit logs", "/admin/audit-logs" %></div></details>
+<% end %>
+<%= render "shared/admin/page_header", actions: actions %>
+
+<section class="admin-panel admin-dashboard-controls">
+  <div><span class="admin-live-indicator"><i></i> Data from current records</span><p>Updated when this page is requested · <%= Time.current.strftime("%b %-d, %Y · %H:%M %Z") %></p></div>
+  <%= form_with url: admin_dashboard_path, method: :get, class: "admin-period-form" do %><label for="admin-period">Reporting period</label><%= select_tag :period, options_for_select([["7 days", "7d"], ["30 days", "30d"], ["90 days", "90d"], ["6 months", "6m"], ["1 year", "1y"]], @period), id: "admin-period" %><%= submit_tag "Apply", class: "admin-button admin-button--secondary" %><% end %>
+</section>
+
+<section class="admin-section">
+  <div class="admin-section-heading"><div><h2>Platform statistics</h2><p>Current records and supported activity signals.</p></div></div>
+  <div class="admin-stats-grid">
+    <%= render "shared/admin/stat_card", label: "Total users", value: number_with_delimiter(@total_users), note: "Registered account records", icon: "◎", path: admin_users_path %>
+    <%= render "shared/admin/stat_card", label: "Active users", value: number_with_delimiter(@active_users), note: "Signed in during the last 30 days", icon: "↗", path: "/admin/analytics/users" %>
+    <%= render "shared/admin/stat_card", label: "Organizations", value: number_with_delimiter(@organization_count), note: "Organization records", icon: "▦", path: "/admin/organizations" %>
+    <%= render "shared/admin/stat_card", label: "Verified organizations", value: "—", note: "Verification status is not modeled", icon: "✓", path: "/admin/verification" %>
+    <%= render "shared/admin/stat_card", label: "Judge accounts", value: number_with_delimiter(@judge_count), note: "Accounts with the judge role", icon: "◇", path: "/admin/judges" %>
+    <%= render "shared/admin/stat_card", label: "Active hackathons", value: number_with_delimiter(@active_hackathons), note: "Event dates include today", icon: "✦", path: "/admin/hackathons?status=ongoing" %>
+    <%= render "shared/admin/stat_card", label: "Registrations", value: number_with_delimiter(@registration_count), note: "Saved participant registrations", icon: "＋", path: "/admin/registrations" %>
+    <%= render "shared/admin/stat_card", label: "Submissions", value: number_with_delimiter(@submission_count), note: "Stored project submissions", icon: "▤", path: "/admin/submissions" %>
+  </div>
+</section>
+
+<section class="admin-dashboard-grid admin-section">
+  <article class="admin-panel admin-chart-panel">
+    <div class="admin-panel__heading"><div><h2>User growth</h2><p>New account records by creation date.</p></div><span class="admin-period-pill"><%= @period == "1y" ? "12 months" : @period == "6m" ? "6 months" : @period == "90d" ? "90 days" : @period == "30d" ? "30 days" : "7 days" %></span></div>
+    <% maximum = [@growth_buckets.map { |bucket| bucket[:count] }.max.to_i, 1].max %>
+    <ol class="admin-growth-chart" aria-label="New user accounts during the selected period">
+      <% @growth_buckets.each do |bucket| %><li><div class="admin-growth-chart__bar-wrap" title="<%= "#{bucket[:label]}: #{bucket[:count]} new accounts" %>"><span style="height: <%= [((bucket[:count].to_f / maximum) * 100).round, 4].max %>%"></span></div><strong><%= bucket[:count] %></strong><small><%= bucket[:label] %></small></li><% end %>
+    </ol>
+    <p class="admin-chart-footnote">Active-user history, returning-user history, and broader engagement events are not stored, so they are not charted here.</p>
+  </article>
+
+  <article class="admin-panel admin-role-panel">
+    <div class="admin-panel__heading"><div><h2>User distribution</h2><p>Current accounts grouped by role.</p></div></div>
+    <div class="admin-role-list">
+      <% [["participant", "Participants", "#6558e8"], ["organization", "Organizations", "#3b82f6"], ["judge", "Judges", "#f4774b"], ["administrator", "Administrators", "#c1529a"]].each do |role, label, color| %>
+        <% count = @role_counts.fetch(role, 0) %><% percent = @total_users.zero? ? 0 : (count.to_f / @total_users * 100).round %>
+        <div class="admin-role-row"><div><span class="admin-role-dot" style="--role-color:<%= color %>"></span><strong><%= label %></strong><b><%= number_with_delimiter(count) %></b></div><div class="admin-role-track"><span style="width:<%= percent %>%;--role-color:<%= color %>"></span></div><small><%= percent %>% of current accounts</small></div>
+      <% end %>
+    </div>
+  </article>
+</section>
+
+<section class="admin-dashboard-grid admin-section">
+  <article class="admin-panel">
+    <div class="admin-panel__heading"><div><h2>Hackathon overview</h2><p>Counts derived from stored event status and dates.</p></div><%= link_to "All hackathons", "/admin/hackathons", class: "admin-inline-link" %></div>
+    <div class="admin-hackathon-stats">
+      <div><span>Total</span><strong><%= number_with_delimiter(@hackathon_count) %></strong></div>
+      <div><span>Published</span><strong><%= number_with_delimiter(@published_hackathons) %></strong></div>
+      <div><span>Ongoing</span><strong><%= number_with_delimiter(@active_hackathons) %></strong></div>
+      <div><span>Completed by date</span><strong><%= number_with_delimiter(@completed_hackathons) %></strong></div>
+      <div><span>Suspended or archived</span><strong><%= number_with_delimiter(@archived_hackathons) %></strong></div>
+      <div><span>Approval queue</span><strong>Not tracked</strong></div>
+    </div>
+    <p class="admin-chart-footnote">The event model does not define an approval workflow or review history.</p>
+  </article>
+  <article class="admin-panel">
+    <div class="admin-panel__heading"><div><h2>Platform activity</h2><p>Current record totals, not event telemetry.</p></div><%= link_to "Analytics", "/admin/analytics", class: "admin-inline-link" %></div>
+    <% activity_max = [@organization_count, @hackathon_count, @team_count, @submission_count].max.to_i %>
+    <% activity_max = 1 if activity_max.zero? %>
+    <div class="admin-activity-bars">
+      <% [["Organizations", @organization_count, "/admin/organizations"], ["Hackathons", @hackathon_count, "/admin/hackathons"], ["Teams", @team_count, "/admin/teams"], ["Submissions", @submission_count, "/admin/submissions"]].each do |label, count, path| %>
+        <%= link_to path, class: "admin-activity-bar" do %><span><%= label %></span><div><i style="width:<%= (count.to_f / activity_max * 100).round %>%"></i></div><strong><%= number_with_delimiter(count) %></strong><% end %>
+      <% end %>
+    </div>
+    <p class="admin-chart-footnote">Registration, learning, and return-visit event tracking is unavailable.</p>
+  </article>
+</section>
+
+<section class="admin-dashboard-grid admin-section">
+  <article class="admin-panel">
+    <div class="admin-panel__heading"><div><h2>Pending administrative actions</h2><p>Items supported by current account and organization states.</p></div></div>
+    <div class="admin-pending-list">
+      <% [[@pending_accounts, "Organization or judge accounts awaiting approval", "/admin/verification", "Review"], [@unverified_accounts, "Accounts awaiting email verification", "/admin/users?status=pending_verification", "View"], [@pending_organizations, "Organizations with pending status", "/admin/organizations?status=pending", "Review"]].each do |count, title, path, action| %>
+        <div><span class="admin-pending-count"><%= number_with_delimiter(count) %></span><span><strong><%= title %></strong><small>Current records · no review decision is made here</small></span><%= link_to action, path %></div>
+      <% end %>
+      <% [["Hackathon approval", "/admin/hackathons/pending"], ["Reports and support tickets", "/admin/reports"]].each do |title, path| %><div><span class="admin-pending-count admin-pending-count--muted">—</span><span><strong><%= title %></strong><small>No persisted queue is connected</small></span><%= link_to "View", path %></div><% end %>
+    </div>
+  </article>
+  <article class="admin-panel">
+    <div class="admin-panel__heading"><div><h2>Platform health</h2><p>Point-in-time configuration and request observations only.</p></div><%= link_to "System health", "/admin/system/health", class: "admin-inline-link" %></div>
+    <div class="admin-health-list"><% @platform_health.each do |service| %><div><span class="admin-health-indicator <%= service[:state] %>"></span><strong><%= service[:name] %></strong><small><%= service[:status] %></small></div><% end %></div>
+    <p class="admin-chart-footnote">No uptime percentage, live incident feed, or continuous health monitoring is available.</p>
+  </article>
+</section>
+
+<section class="admin-panel admin-recent-activity">
+  <div class="admin-panel__heading"><div><h2>Recent authentication activity</h2><p>Recorded sign-in and account security audit events.</p></div><%= link_to "View audit logs", "/admin/audit-logs", class: "admin-inline-link" %></div>
+  <% if @recent_audit_logs.any? %>
+    <ol class="admin-timeline"><% @recent_audit_logs.each do |log| %><li><span class="admin-timeline__dot"></span><div><strong><%= log.event_type.humanize %></strong><p><% if @recent_users_by_id[log.target_user_id.to_s] %><%= link_to @recent_users_by_id[log.target_user_id.to_s].full_name, admin_user_path(@recent_users_by_id[log.target_user_id.to_s]) %><% else %>Authentication event recorded<% end %></p></div><time><%= admin_date(log.created_at, format: "%b %-d, %H:%M") %></time></li><% end %></ol>
+  <% else %>
+    <%= render "shared/admin/empty_state", title: "No authentication events recorded", description: "New security events will appear here when the authentication audit service records them.", path: "/admin/audit-logs" %>
+  <% end %>
+</section>

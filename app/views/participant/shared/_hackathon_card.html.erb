@@ -1,0 +1,19 @@
+<article class="pd-hackathon-card">
+  <div class="pd-hackathon-card__art pd-hackathon-card__art--<%= index.to_i % 4 %>" aria-hidden="true">
+    <span><%= hackathon.mode.to_s.titleize.presence || "Hackathon" %></span>
+    <i></i><b></b>
+  </div>
+  <div class="pd-hackathon-card__body">
+    <div class="pd-card-meta">
+      <span class="pd-pill"><%= hackathon.status.to_s.titleize %></span>
+      <span><%= hackathon.mode.to_s.titleize.presence || "Format not set" %></span>
+    </div>
+    <h3><%= link_to hackathon.title, dashboard_hackathon_path(hackathon.id) %></h3>
+    <p><%= hackathon.organization&.name || "Organizer details not available" %></p>
+    <div class="pd-hackathon-card__dates">
+      <span><strong>Starts</strong><%= hackathon.starts_at&.to_date&.to_fs(:long) || "Date not announced" %></span>
+      <span><strong>Ends</strong><%= hackathon.ends_at&.to_date&.to_fs(:long) || "Date not announced" %></span>
+    </div>
+    <%= link_to "View details", dashboard_hackathon_path(hackathon.id), class: "pd-text-link" %>
+  </div>
+</article>

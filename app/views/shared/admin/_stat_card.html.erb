@@ -1,0 +1,6 @@
+<article class="admin-stat-card <%= "admin-stat-card--linked" if local_assigns[:path] %>">
+  <div class="admin-stat-card__top"><span><%= label %></span><span class="admin-stat-card__icon" aria-hidden="true"><%= local_assigns[:icon] || "•" %></span></div>
+  <strong><%= value %></strong>
+  <p><%= note %></p>
+  <% if local_assigns[:path] %><%= link_to "View details", path, class: "admin-stat-card__link" %><% end %>
+</article>

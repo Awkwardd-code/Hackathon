@@ -1,0 +1,8 @@
+<div class="wd-empty">
+  <span class="wd-empty__icon" aria-hidden="true"><%= local_assigns.fetch(:icon, "N") %></span>
+  <h2><%= local_assigns.fetch(:title, "Nothing here yet") %></h2>
+  <p><%= local_assigns.fetch(:description, "When records are available for this workspace, they will appear here.") %></p>
+  <% if local_assigns[:action_path].present? %>
+    <%= link_to local_assigns.fetch(:action_label, "Explore"), action_path, class: "wd-button wd-button--secondary" %>
+  <% end %>
+</div>

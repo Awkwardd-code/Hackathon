@@ -1,0 +1,21 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Take your next step.", description: "Discover roles that help you grow beyond the build." %>
+  <div class="pd-panel pd-info-note"><strong>Career data availability</strong><p>The careers area currently contains one explicitly marked sample listing. Saved jobs and application records are not available in the backend.</p></div>
+  <div class="pd-section-heading"><div><p class="pd-eyebrow">SAMPLE LISTING</p><h2><%= @demo_job[:title] %></h2></div><span class="pd-pill pd-pill--preview">Preview data</span></div>
+  <article class="pd-panel pd-job-card">
+    <div><p class="pd-eyebrow"><%= @demo_job[:company] %></p><h3><%= @demo_job[:title] %></h3><p><%= @demo_job[:description] %></p></div>
+    <dl class="pd-detail-list">
+      <div><dt>Type</dt><dd><%= @demo_job[:type] %></dd></div>
+      <div><dt>Work style</dt><dd><%= @demo_job[:work_type] %></dd></div>
+      <div><dt>Duration</dt><dd><%= @demo_job[:duration] %></dd></div>
+      <div><dt>Stipend</dt><dd><%= @demo_job[:stipend] %> / <%= @demo_job[:period] %></dd></div>
+      <div><dt>Deadline</dt><dd><%= @demo_job[:deadline] %></dd></div>
+    </dl>
+    <div class="pd-chip-list"><% @demo_job[:skills].each do |skill| %><span class="pd-chip"><%= skill %></span><% end %></div>
+    <%= link_to "Open sample listing", career_path(@demo_job[:id]), class: "pd-button pd-button--secondary" %>
+  </article>
+  <div class="pd-card-grid pd-card-grid--compact">
+    <div class="pd-panel"><h2>Saved jobs</h2><p class="pd-muted">Job saving is not available yet.</p></div>
+    <div class="pd-panel"><h2>My applications</h2><p class="pd-muted">Application records and submission endpoints are not available yet.</p><%= link_to "View public applications page", career_applications_path, class: "pd-text-link" %></div>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+<%= render "shared/admin/page_header" %>
+
+<% if @page_limitation.present? %>
+  <%= render "shared/admin/capability_notice", title: "Current integration status", description: @page_limitation %>
+<% end %>
+
+<% if @page_key == "team_detail" %>
+  <section class="admin-detail-hero"><div><p class="admin-eyebrow">TEAM RECORD</p><h2><%= @detail_record.name %></h2><p><%= @detail_record.description.presence || "No description provided." %></p></div><%= render "shared/admin/status_badge", status: "Read only" %></section>
+  <div class="admin-stats-grid admin-stats-grid--three"><%= render "shared/admin/stat_card", label: "Hackathon", value: @detail_record.hackathon&.title || "Not linked", note: "Associated event" %><%= render "shared/admin/stat_card", label: "Members", value: @detail_members.size, note: "Stored team memberships" %><%= render "shared/admin/stat_card", label: "Submissions", value: @detail_submissions.size, note: "Stored team submissions" %></div>
+  <section class="admin-dashboard-grid admin-section">
+    <div class="admin-panel"><div class="admin-panel__heading"><h2>Team members</h2></div><% if @detail_members.any? %><div class="admin-record-list"><% @detail_members.each do |membership| %><div><strong><%= membership.user&.full_name || "User unavailable" %></strong><span><%= membership.role.humanize %></span><%= link_to "View account", admin_user_path(membership.user) if membership.user %></div><% end %></div><% else %><%= render "shared/admin/empty_state", title: "No members recorded", description: "No team memberships are associated with this team." %><% end %></div>
+    <div class="admin-panel"><div class="admin-panel__heading"><h2>Submissions</h2></div><% if @detail_submissions.any? %><div class="admin-record-list"><% @detail_submissions.each do |submission| %><div><strong><%= submission.title %></strong><%= render "shared/admin/status_badge", status: submission.status %><%= link_to "View submission", "/admin/submissions/#{submission.id}" %></div><% end %></div><% else %><%= render "shared/admin/empty_state", title: "No submissions recorded", description: "This team has no stored submissions." %><% end %></div>
+  </section>
+<% elsif @page_key == "project_detail" %>
+  <section class="admin-detail-hero"><div><p class="admin-eyebrow"><%= @detail_record.is_demo? ? "DEMO PROJECT" : "PROJECT RECORD" %></p><h2><%= @detail_record.title %></h2><p><%= @detail_record.short_description.presence || @detail_record.description.presence || "No description provided." %></p></div><%= render "shared/admin/status_badge", status: @detail_record.status %></section>
+  <div class="admin-detail-grid">
+    <section class="admin-panel"><h2>Project information</h2><dl class="admin-definition-list"><dt>Hackathon</dt><dd><%= @detail_record.hackathon&.title || "Not linked" %></dd><dt>Owner</dt><dd><%= @detail_record.owner&.full_name || "Participant unavailable" %></dd><dt>Team</dt><dd><%= @detail_record.team&.name || "Individual" %></dd><dt>Updated</dt><dd><%= admin_date(@detail_record.updated_at) %></dd><dt>Repository</dt><dd><% if (url = dashboard_external_url(@detail_record.repository_url)) %><%= link_to "Open repository", url, target: "_blank", rel: "noopener noreferrer" %><% else %>Not provided<% end %></dd><dt>Demo</dt><dd><% if (url = dashboard_external_url(@detail_record.demo_url)) %><%= link_to "Open demo", url, target: "_blank", rel: "noopener noreferrer" %><% else %>Not provided<% end %></dd></dl><p class="admin-muted">Private project documents are not linked from this administrator view.</p></section>
+    <section class="admin-panel"><h2>Submission versions</h2><% if @detail_submissions.any? %><div class="admin-record-list"><% @detail_submissions.each do |submission| %><div><strong>Version <%= submission.version %></strong><%= render "shared/admin/status_badge", status: submission.status %><%= link_to "View submission", admin_submission_detail_path(submission.id) %></div><% end %></div><% else %><%= render "shared/admin/empty_state", title: "No submitted versions", description: "This project is still a draft." %><% end %></section>
+  </div>
+<% elsif @page_key == "submission_detail" %>
+  <section class="admin-detail-hero"><div><p class="admin-eyebrow">SUBMISSION RECORD</p><h2><%= @detail_record.title %></h2><p><%= @detail_record.description.presence || "No project description provided." %></p></div><%= render "shared/admin/status_badge", status: @detail_record.status %></section>
+  <div class="admin-detail-grid">
+    <section class="admin-panel"><h2>Project information</h2><dl class="admin-definition-list"><dt>Team</dt><dd><%= link_to(@detail_record.team&.name || "Not linked", "/admin/teams/#{@detail_record.team_id}") if @detail_record.team %><%= "Not linked" unless @detail_record.team %></dd><dt>Hackathon</dt><dd><%= link_to(@detail_record.hackathon&.title || "Not linked", admin_hackathon_path(@detail_record.hackathon)) if @detail_record.hackathon %><%= "Not linked" unless @detail_record.hackathon %></dd><dt>Created</dt><dd><%= admin_date(@detail_record.created_at) %></dd><dt>Repository</dt><dd><% if (url = dashboard_external_url(@detail_record.repository_url)) %><%= link_to "Open repository", url, target: "_blank", rel: "noopener noreferrer" %><% else %>Not provided<% end %></dd><dt>Demo</dt><dd><% if (url = dashboard_external_url(@detail_record.demo_url)) %><%= link_to "Open demo", url, target: "_blank", rel: "noopener noreferrer" %><% else %>Not provided<% end %></dd></dl></section>
+    <section class="admin-panel"><h2>Evaluation history</h2><% if @detail_evaluations.any? %><div class="admin-record-list"><% @detail_evaluations.each do |evaluation| %><div><strong><%= evaluation.judge&.user&.full_name || "Judge unavailable" %></strong><span><%= evaluation.scores.count %> score entries</span><small><%= admin_date(evaluation.created_at) %></small></div><% end %></div><% else %><%= render "shared/admin/empty_state", title: "No evaluations recorded", description: "This submission has no stored evaluation records." %><% end %><p class="admin-muted">Private documents are not exposed in the administrator workspace by default.</p></section>
+  </div>
+  <% if %w[submitted resubmitted under_review accepted_for_evaluation].include?(@detail_record.status) %>
+    <section class="admin-panel admin-section">
+      <h2>Request a revision</h2>
+      <%= form_with scope: :revision, url: admin_request_submission_revision_path(@detail_record.id), class: "admin-form" do |form| %>
+        <%= form.label :reason, "Requested changes" %><%= form.text_area :reason, required: true, maxlength: 2_000, rows: 4 %>
+        <%= form.label :deadline, "Revision deadline" %><%= form.datetime_local_field :deadline, required: true %>
+        <%= form.submit "Send revision request", class: "admin-button admin-button--primary" %>
+      <% end %>
+    </section>
+  <% end %>
+<% elsif @page_key == "verification_center" %>
+  <div class="admin-stats-grid admin-stats-grid--three"><%= render "shared/admin/stat_card", label: "Pending approval", value: @pending_approval_users.size, note: "Account state records" %><%= render "shared/admin/stat_card", label: "Email verification", value: @pending_verification_users.size, note: "Account state records" %><%= render "shared/admin/stat_card", label: "Organizations pending", value: @pending_organizations.size, note: "Organization status field" %></div>
+  <%= render "shared/admin/data_table", table_data: @admin_table %>
+  <% if @pending_verification_users.any? %><section class="admin-panel admin-section"><div class="admin-panel__heading"><h2>Awaiting email verification</h2></div><div class="admin-record-list"><% @pending_verification_users.each do |user| %><div><strong><%= user.full_name %></strong><span><%= user.email %></span><%= link_to "Review account", admin_user_path(user) %></div><% end %></div></section><% end %>
+  <% if @pending_organizations.any? %><section class="admin-panel admin-section"><div class="admin-panel__heading"><h2>Organizations with pending status</h2></div><div class="admin-record-list"><% @pending_organizations.each do |organization| %><div><strong><%= organization.name %></strong><span>Pending</span><%= link_to "Review organization", admin_organization_path(organization) %></div><% end %></div></section><% end %>
+<% elsif @page_key == "content_center" %>
+  <div class="admin-content-inventory"><% @content_inventory.each do |item| %><%= link_to item[:path], class: "admin-inventory-card" do %><span><%= item[:title] %></span><strong><%= item[:count].nil? ? "—" : number_with_delimiter(item[:count]) %></strong><small><%= item[:state] %></small><% end %><% end %></div>
+<% elsif @page_key == "integrations" %>
+  <div class="admin-integration-grid"><% @integration_status.each do |integration| %><article class="admin-panel"><div class="admin-panel__heading"><h2><%= integration[:name] %></h2><%= render "shared/admin/status_badge", status: integration[:status] %></div><p><%= integration[:detail] %></p></article><% end %></div>
+  <p class="admin-muted">Secrets, API keys, passwords, and environment-variable values are never shown here.</p>
+<% elsif @page_key == "general_settings" %>
+  <section class="admin-panel admin-section">
+    <h2>General platform settings</h2>
+    <%= form_with scope: :settings, url: admin_general_settings_path, method: :patch, class: "admin-form" do |form| %>
+      <%= form.label :platform_name, "Platform name" %>
+      <%= form.text_field :platform_name, value: @platform_settings[:platform_name], required: true %>
+      <%= form.label :support_email, "Support email" %>
+      <%= form.email_field :support_email, value: @platform_settings[:support_email] %>
+      <label class="admin-check-row"><%= form.check_box :maintenance_mode, checked: @platform_settings[:maintenance_mode] %> Maintenance mode</label>
+      <%= form.submit "Save settings", class: "admin-button admin-button--primary" %>
+    <% end %>
+  </section>
+<% elsif @page_key == "support" %>
+  <section class="admin-panel admin-section">
+    <div class="admin-panel__heading"><h2>Support tickets</h2></div>
+    <% if @support_tickets.any? %>
+      <div class="admin-record-list">
+        <% @support_tickets.each do |ticket| %>
+          <article>
+            <strong><%= ticket.subject %></strong>
+            <span><%= ticket.status.humanize %> · <%= ticket.priority.humanize %></span>
+            <%= form_with scope: :ticket, url: admin_support_ticket_path(ticket), method: :patch, class: "admin-form" do |form| %>
+              <%= form.select :status, SupportTicket::STATUSES.map { |status| [status.humanize, status] }, selected: ticket.status %>
+              <%= form.select :priority, SupportTicket::PRIORITIES.map { |priority| [priority.humanize, priority] }, selected: ticket.priority %>
+              <%= form.text_area :resolution, value: ticket.resolution, rows: 2, placeholder: "Resolution notes" %>
+              <%= form.submit "Update", class: "admin-button" %>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <%= render "shared/admin/empty_state", title: "No support tickets", description: "No support cases have been created." %>
+    <% end %>
+  </section>
+<% elsif @page_key == "notifications" %>
+  <section class="admin-panel admin-section">
+    <h2>Send platform notification</h2>
+    <%= form_with scope: :notification, url: admin_send_notification_path, class: "admin-form" do |form| %>
+      <%= form.label :title, "Title" %><%= form.text_field :title, required: true %>
+      <%= form.label :body, "Message" %><%= form.text_area :body, required: true, rows: 4 %>
+      <%= form.label :role, "Audience" %><%= form.select :role, [ ["All users", "all"], ["Participants", "participant"], ["Organizations", "organization"], ["Judges", "judge"], ["Administrators", "administrator"] ] %>
+      <%= form.submit "Queue notifications", class: "admin-button admin-button--primary" %>
+    <% end %>
+  </section>
+<% elsif @page_key == "audit_logs" %>
+  <section class="admin-panel admin-section">
+    <div class="admin-panel__heading"><h2>Platform audit records</h2></div>
+    <% if @platform_audit_logs.any? %>
+      <div class="admin-record-list">
+        <% @platform_audit_logs.each do |log| %>
+          <div><strong><%= log.action.humanize %></strong><span><%= log.entity_type %> · <%= log.entity_id %></span><small><%= admin_date(log.created_at) %></small></div>
+        <% end %>
+      </div>
+    <% else %>
+      <%= render "shared/admin/empty_state", title: "No platform audit records", description: "Administrative actions recorded with the platform audit service will appear here." %>
+    <% end %>
+  </section>
+<% elsif @analytics_metrics.present? %>
+  <div class="admin-stats-grid admin-stats-grid--three"><% @analytics_metrics.each do |metric| %><%= render "shared/admin/stat_card", label: metric[:label], value: number_with_delimiter(metric[:value]), note: metric[:note], path: metric[:path] %><% end %></div>
+  <%= render "shared/admin/capability_notice", title: "Analytics limitations", description: "Counts reflect current database records. Historical registration trends, active-user history, retention cohorts, learning events, geographic analytics, payment activity, and downloadable custom reports are not implemented." %>
+<% elsif @admin_table.present? %>
+  <%= render "shared/admin/data_table", table_data: @admin_table %>
+<% else %>
+  <section class="admin-panel admin-section">
+    <div class="admin-panel__heading"><div><h2><%= @page_title %> workspace</h2><p>Current implementation and next integration points.</p></div></div>
+    <%= render "shared/admin/empty_state", title: "No managed records or controls are connected", description: @page_limitation || "This application does not currently persist this workflow. No administrative changes can be made from this page." %>
+  </section>
+<% end %>

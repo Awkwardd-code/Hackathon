@@ -1,0 +1,20 @@
+<header class="wd-topbar">
+  <button class="wd-menu" type="button" aria-label="Open navigation" aria-expanded="false" data-workspace-nav-target="toggle" data-action="workspace-nav#open"><span aria-hidden="true">☰</span></button>
+  <div class="wd-breadcrumb"><span>NEXORA</span><span aria-hidden="true">/</span><strong><%= @page&.last&.titleize || "Workspace" %></strong></div>
+  <div class="wd-topbar__actions">
+    <span class="wd-date"><%= Date.current.to_fs(:long) %></span>
+    <%= render "shared/dashboard_workspaces/notification_dropdown" %>
+    <details class="wd-account">
+      <summary aria-label="Account menu">
+        <span class="wd-avatar"><%= current_user.full_name.to_s.first&.upcase || "N" %></span>
+        <span class="wd-account__name"><strong><%= current_user.full_name.presence || "NEXORA member" %></strong><small><%= current_user.role.titleize %></small></span>
+        <span aria-hidden="true">⌄</span>
+      </summary>
+      <div class="wd-account-menu">
+        <%= link_to "Account settings", @workspace_kind == "organization" ? "/organization/settings" : "/judge/settings" %>
+        <%= link_to "Security", "/authentication/account/security" %>
+        <%= button_to "Sign out", @workspace_kind == "organization" ? "/organization/logout" : "/judge/logout", method: :post %>
+      </div>
+    </details>
+  </div>
+</header>

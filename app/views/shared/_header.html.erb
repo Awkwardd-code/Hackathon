@@ -44,16 +44,18 @@
             </div>
           </details>
 
-          <details class="header-popover">
-            <summary aria-label="Notifications">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </summary>
-            <div class="header-popover__panel">
-              <p class="header-popover__title">Notifications</p>
-              <p class="header-popover__empty">No notifications yet.</p>
-              <%= link_to "View all notifications", participant_notifications_path, class: "header-popover__link" %>
-            </div>
-          </details>
+          <% if current_user.role == "participant" %>
+            <details class="header-popover">
+              <summary aria-label="Notifications">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <div class="header-popover__panel">
+                <p class="header-popover__title">Notifications</p>
+                <p class="header-popover__empty">No notifications yet.</p>
+                <%= link_to "View all notifications", participant_notifications_path, class: "header-popover__link" %>
+              </div>
+            </details>
+          <% end %>
 
           <details class="header-profile">
             <summary aria-label="Open account menu">
@@ -64,16 +66,21 @@
                 <strong><%= current_user.name.presence || "NEXORA member" %></strong>
                 <span><%= current_user.email %></span>
               </div>
-              <%= link_to "Home", participant_dashboard_path %>
-              <%= link_to "Badges", participant_achievements_path %>
-              <%= link_to "Teams", participant_teams_path %>
-              <%= link_to "Notifications", participant_notifications_path %>
+              <%= link_to "Dashboard", dashboard_path_for(current_user) %>
+              <% if current_user.role == "participant" %>
+                <%= link_to "Badges", participant_achievements_path %>
+                <%= link_to "Teams", participant_teams_path %>
+                <%= link_to "Notifications", participant_notifications_path %>
+              <% elsif current_user.role == "administrator" %>
+                <%= link_to "Manage users", admin_users_path %>
+              <% end %>
+              <%= link_to "Account security", authentication_account_security_path %>
               <%= button_to "Sign out", authentication_sign_out_path, method: :delete, class: "header-profile__signout" %>
             </div>
           </details>
         </div>
       <% else %>
-        <%= link_to "Log in", new_authentication_session_path, class: "login-link" %>
+        <%= link_to "Log in", login_path, class: "login-link" %>
       <% end %>
     </div>
 
@@ -108,13 +115,16 @@
           <% if current_user %>
             <div class="mobile-menu__account">
               <span><%= current_user.name.presence || current_user.email %></span>
-              <%= link_to "My dashboard", participant_dashboard_path %>
-              <%= link_to "My applications", career_applications_path %>
-              <%= link_to "Notifications", participant_notifications_path %>
+              <%= link_to "My dashboard", dashboard_path_for(current_user) %>
+              <% if current_user.role == "participant" %>
+                <%= link_to "My applications", career_applications_path %>
+                <%= link_to "Notifications", participant_notifications_path %>
+              <% end %>
+              <%= link_to "Account security", authentication_account_security_path %>
               <%= button_to "Sign out", authentication_sign_out_path, method: :delete, class: "mobile-menu__login-link" %>
             </div>
           <% else %>
-            <%= link_to "Log in", new_authentication_session_path, class: "mobile-menu__login-link" %>
+            <%= link_to "Log in", login_path, class: "mobile-menu__login-link" %>
           <% end %>
         </div>
       </nav>

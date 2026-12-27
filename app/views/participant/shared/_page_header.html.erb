@@ -1,0 +1,6 @@
+<section class="pd-page-heading">
+  <% if local_assigns[:eyebrow].present? %><p class="pd-eyebrow"><%= eyebrow %></p><% end %>
+  <h2><%= title %></h2>
+  <% if local_assigns[:description].present? %><p><%= description %></p><% end %>
+  <% if local_assigns[:actions].present? %><div class="pd-page-heading__actions"><%= actions %></div><% end %>
+</section>

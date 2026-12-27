@@ -1,0 +1,30 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Your account, protected.", description: "Review sign-in methods and devices with access to your account." %>
+  <section class="pd-panel pd-security-provider">
+    <span class="pd-security-provider__icon" aria-hidden="true">G</span>
+    <div><h2>Google account</h2><p><%= @google_connected ? "A Google identity is connected." : "No Google identity is connected to this account." %></p></div>
+    <span class="pd-pill"><%= @google_connected ? "Connected" : "Not connected" %></span>
+  </section>
+  <section class="pd-panel">
+    <div class="pd-section-heading"><div><p class="pd-eyebrow">SIGNED IN DEVICES</p><h2>Active sessions</h2></div></div>
+    <% if @sessions.empty? %>
+      <%= render "participant/shared/empty_state", title: "No active sessions found", description: "Sign-in sessions will appear here when they are active." %>
+    <% else %>
+      <div class="pd-session-list">
+        <% @sessions.each do |authentication_session| %>
+          <article class="pd-session">
+            <span class="pd-session__icon" aria-hidden="true">▣</span>
+            <div><h3><%= authentication_session.device_information.presence || "Signed-in device" %></h3><p><%= authentication_session.user_agent.to_s.truncate(120) %></p><small>Last active <%= authentication_session.last_activity_at ? time_ago_in_words(authentication_session.last_activity_at) + " ago" : "recently" %> · <%= authentication_session.ip_address %></small></div>
+            <% if session[:authentication_session_id].to_s == authentication_session.id.to_s %>
+              <span class="pd-pill pd-pill--current">This device</span>
+            <% else %>
+              <%= button_to "Sign out", dashboard_security_session_path(authentication_session.id), method: :delete, class: "pd-text-link", form: { data: { turbo_confirm: "Sign out this device?" } } %>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+      <%= button_to "Sign out all other devices", dashboard_security_sessions_path, method: :delete, class: "pd-button pd-button--secondary", form: { data: { turbo_confirm: "Sign out every device and end this session too?" } } %>
+    <% end %>
+  </section>
+  <section class="pd-panel pd-info-note"><h2>Password</h2><p>Use the password recovery flow to change your password. A dedicated signed-in password-change flow is not implemented.</p><%= link_to "Reset password", forgot_password_path, class: "pd-text-link" %></section>
+</div>

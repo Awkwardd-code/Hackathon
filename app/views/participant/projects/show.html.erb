@@ -1,0 +1,27 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: @project.title, description: @project.short_description.presence || "Project draft" %>
+  <section class="pd-panel">
+    <p><span class="pd-pill"><%= @project.status.to_s.titleize %></span> · <%= @project.hackathon.title %><%= " · #{@project.team.name}" if @project.team %></p>
+    <% if @cover_asset %><%= image_tag @cover_asset.secure_url, alt: "#{@project.title} cover", class: "pd-project-cover" %><% end %>
+    <p><%= @project.description.presence || "Add a project description to prepare for submission." %></p>
+    <% if @project.problem_statement.present? %><h2>Problem</h2><p><%= @project.problem_statement %></p><% end %>
+    <% if @project.proposed_solution.present? %><h2>Proposed solution</h2><p><%= @project.proposed_solution %></p><% end %>
+    <% if Array(@project.technology_stack).any? %><p><strong>Built with:</strong> <%= @project.technology_stack.join(", ") %></p><% end %>
+    <% if @image_assets.any? %><div class="pd-card-grid"><% @image_assets.each do |asset| %><%= image_tag asset.secure_url, alt: "#{@project.title} project image", class: "pd-project-cover" %><% end %></div><% end %>
+    <dl class="pd-project-links">
+      <% { "Repository" => @project.repository_url, "Demo" => @project.demo_url, "Presentation" => @project.presentation_url, "Video" => @project.video_url }.each do |label, url| %>
+        <% if participant_external_url(url) %><div><dt><%= label %></dt><dd><%= link_to url, participant_external_url(url), target: "_blank", rel: "noopener noreferrer" %></dd></div><% end %>
+      <% end %>
+    </dl>
+    <% if @document_assets.any? %><h2>Project documents</h2><ul><% @document_assets.each do |asset| %><li><%= link_to "Download #{asset.format.upcase} document", media_file_path(asset.id) %></li><% end %></ul><% end %>
+    <div class="pd-form__actions">
+      <%= link_to "Edit draft", edit_participant_project_path(@project), class: "pd-button pd-button--secondary" %>
+      <% if @can_submit && !@latest_submission %><%= button_to "Submit project", participant_project_submissions_path(@project), method: :post, class: "pd-button pd-button--primary", form: { data: { turbo_confirm: "Submit the current project version for review?" } } %><% end %>
+      <% if @latest_submission %><%= link_to "Latest submission · v#{@latest_submission.version}", participant_submission_path(@latest_submission), class: "pd-button pd-button--primary" %><% end %>
+      <%= button_to "Delete project", participant_project_path(@project), method: :delete, class: "pd-button pd-button--secondary", form: { data: { turbo_confirm: "Delete this project draft?" } } %>
+    </div>
+  </section>
+  <% if @project.submissions.exists? %>
+    <section class="pd-panel"><h2>Submission versions</h2><ol><% @project.submissions.order_by(version: :desc).each do |submission| %><li><%= link_to "Version #{submission.version} · #{submission.status.titleize}", participant_submission_path(submission) %> · <%= submission.submitted_at&.to_fs(:long) %></li><% end %></ol></section>
+  <% end %>
+</div>

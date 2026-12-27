@@ -1,0 +1,25 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Stay in the loop.", description: "Notifications saved to your account, in one place." %>
+  <div class="pd-notification-actions">
+    <span><%= @notifications.count { |notification| !notification.read? } %> unread</span>
+    <% if @notifications.any? { |notification| !notification.read? } %>
+      <%= button_to "Mark all as read", dashboard_notifications_read_path, method: :patch, class: "pd-button pd-button--secondary" %>
+    <% end %>
+  </div>
+  <% if @notifications.empty? %>
+    <div class="pd-panel"><%= render "participant/shared/empty_state", title: "All quiet for now", description: "Notifications addressed to your account will show here.", icon: "♧" %></div>
+  <% else %>
+    <div class="pd-panel pd-notification-list">
+      <% @notifications.each do |notification| %>
+        <article class="pd-notification <%= notification.read? ? "is-read" : "is-unread" %>">
+          <span class="pd-notification__mark" aria-hidden="true"><%= notification.read? ? "✓" : "•" %></span>
+          <div class="pd-notification__body"><h2><%= notification.title %></h2><p><%= notification.body %></p><time><%= notification.created_at&.to_fs(:long) %></time></div>
+          <div class="pd-notification__actions">
+            <% unless notification.read? %><%= button_to "Mark read", dashboard_notification_read_path(notification.id), method: :patch, class: "pd-text-link" %><% end %>
+            <%= button_to "Delete", dashboard_notification_path(notification.id), method: :delete, class: "pd-text-link pd-text-link--danger", form: { data: { turbo_confirm: "Delete this notification?" } } %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+</div>

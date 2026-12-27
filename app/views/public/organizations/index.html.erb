@@ -1,1 +1,21 @@
-<%# Intentionally blank placeholder; page content is outside the current scope. %>
+<% content_for :title, "Organizations | NEXORA" %>
+<main class="public-directory">
+  <header class="public-directory__header">
+    <p class="public-directory__eyebrow">The NEXORA community</p>
+    <h1>Organizations</h1>
+    <p>Meet approved organizations hosting published hackathons on NEXORA.</p>
+  </header>
+  <% if @organizations.any? %>
+    <div class="public-directory__grid">
+      <% @organizations.each do |organization| %>
+        <article class="public-directory__card">
+          <h2><%= link_to organization.name, organization_path(organization) %></h2>
+          <p><%= organization.description.presence || "A community organization on NEXORA." %></p>
+          <%= link_to "View organization", organization_path(organization), class: "public-directory__link" %>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="public-directory__empty">No public organizations are listed yet.</p>
+  <% end %>
+</main>

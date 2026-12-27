@@ -1,0 +1,6 @@
+<div class="admin-empty-state" <%= "data-admin-table-target=empty" if local_assigns[:table_controlled] %>>
+  <span class="admin-empty-state__icon" aria-hidden="true"><%= local_assigns[:icon] || "◇" %></span>
+  <h3><%= title %></h3>
+  <p><%= description %></p>
+  <% if local_assigns[:path] %><%= link_to (local_assigns[:link_text] || "View related records"), path, class: "admin-button admin-button--secondary" %><% end %>
+</div>

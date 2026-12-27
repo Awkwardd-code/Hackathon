@@ -1,0 +1,58 @@
+<% content_for :title, "Choose a new password | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner auth-panel__inner--registration">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "SECURE YOUR ACCOUNT",
+        title: "Create a new password.",
+        description: "Choose a secure password to protect your account." %>
+
+      <%= render "authentication/shared/auth_flash" %>
+
+      <%= form_with url: reset_password_path, method: :patch, class: "auth-form", autocomplete: "off",
+        data: { controller: "auth-form" } do %>
+        <%= hidden_field_tag :token, @token %>
+        <div data-controller="password-strength">
+          <%= render "authentication/shared/password_field",
+            id: "reset-password",
+            name: "password",
+            label: "New password",
+            autocomplete: "new-password",
+            password_role: "primary",
+            strength: true,
+            validate_match: true %>
+          <div class="auth-password-strength">
+            <div class="auth-password-strength__heading">
+              <span>Password strength</span>
+              <strong data-password-strength-target="label">Not entered</strong>
+            </div>
+            <div class="auth-password-strength__meter" aria-hidden="true">
+              <span data-password-strength-target="meter"></span>
+            </div>
+            <ul class="auth-password-requirements" aria-label="Password requirements">
+              <li data-password-strength-target="requirement" data-requirement="length">8 or more characters</li>
+              <li data-password-strength-target="requirement" data-requirement="case">Uppercase and lowercase letters</li>
+              <li data-password-strength-target="requirement" data-requirement="number">At least one number</li>
+              <li data-password-strength-target="requirement" data-requirement="symbol">At least one symbol</li>
+            </ul>
+          </div>
+        </div>
+        <%= render "authentication/shared/password_field",
+          id: "reset-password-confirm",
+          name: "password_confirmation",
+          label: "Confirm new password",
+          autocomplete: "new-password",
+          password_role: "confirmation",
+          validate_match: true %>
+        <button class="auth-button auth-button--primary" type="submit">
+          Reset password <span aria-hidden="true">→</span>
+        </button>
+      <% end %>
+
+      <p class="auth-back-link"><%= link_to "← Back to sign in", login_path %></p>
+      <%= render "authentication/shared/auth_footer" %>
+    </div>
+  </section>
+</div>

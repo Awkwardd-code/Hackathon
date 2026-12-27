@@ -1,0 +1,109 @@
+<div class="pd-content">
+  <section class="pd-welcome">
+    <div>
+      <p class="pd-eyebrow">YOUR BUILDER SPACE</p>
+      <h2>Good to see you, <%= current_user.full_name.to_s.split.first %>.</h2>
+      <p>Your next big idea starts with one small step. Here’s your NEXORA workspace.</p>
+      <%= link_to "Explore hackathons", dashboard_hackathons_path, class: "pd-button pd-button--light" %>
+    </div>
+    <div class="pd-welcome__art" aria-hidden="true">
+      <span class="pd-welcome__orb"></span><span class="pd-welcome__cube"></span>
+      <span class="pd-welcome__spark pd-welcome__spark--one">✦</span>
+      <span class="pd-welcome__spark pd-welcome__spark--two">✳</span>
+    </div>
+  </section>
+
+  <section class="pd-profile-progress">
+    <div class="pd-profile-progress__identity">
+      <span class="pd-avatar pd-avatar--large"><%= current_user.full_name.to_s.split.map { |part| part.first }.first(2).join.upcase %></span>
+      <div><h2><%= current_user.full_name %></h2><p><%= current_user.username.present? ? "@#{current_user.username}" : "Add a username to your profile" %></p></div>
+    </div>
+    <div class="pd-profile-progress__meter">
+      <div><span>Profile completion</span><strong><%= @profile_completion %>%</strong></div>
+      <progress value="<%= @profile_completion %>" max="100"><%= @profile_completion %>%</progress>
+    </div>
+    <%= link_to "Complete profile", dashboard_profile_path, class: "pd-text-link" %>
+  </section>
+
+  <section>
+    <div class="pd-section-heading"><div><p class="pd-eyebrow">YOUR MOMENTUM</p><h2>At a glance</h2></div></div>
+    <div class="pd-stat-grid">
+      <% @statistics.each do |stat| %><%= render "participant/shared/stat_card", stat: stat %><% end %>
+    </div>
+  </section>
+
+  <div class="pd-grid pd-grid--main">
+    <section class="pd-panel">
+      <div class="pd-section-heading"><div><p class="pd-eyebrow">FIND YOUR NEXT CHALLENGE</p><h2>Upcoming hackathons</h2></div><%= link_to "Explore all", dashboard_hackathons_path, class: "pd-text-link" %></div>
+      <% if @upcoming_hackathons.empty? %>
+        <%= render "participant/shared/empty_state", title: "No upcoming events yet", description: "Published hackathons will appear here when they’re available.", link: link_to("Browse opportunities", hackathons_path, class: "pd-text-link") %>
+      <% else %>
+        <div class="pd-card-grid pd-card-grid--compact">
+          <% @upcoming_hackathons.each_with_index do |hackathon, index| %>
+            <%= render "participant/shared/hackathon_card", hackathon: hackathon, index: index %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <section class="pd-panel">
+      <div class="pd-section-heading"><div><p class="pd-eyebrow">MAKING IT REAL</p><h2>My active projects</h2></div><%= link_to "View projects", dashboard_projects_path, class: "pd-text-link" %></div>
+      <% if @projects.empty? %>
+        <%= render "participant/shared/empty_state", title: "Your project space is ready", description: "Start a private project draft after confirming your event registration." %>
+      <% else %>
+        <ul class="pd-project-list">
+          <% @projects.each do |project| %>
+            <li><span class="pd-project-list__mark">◈</span><div><strong><%= link_to project.title, participant_project_path(project) %></strong><span><%= project.team&.name || "Individual" %> · <%= project.hackathon.title %></span></div><span class="pd-pill"><%= project.status.to_s.titleize %></span></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+
+    <section class="pd-panel">
+      <div class="pd-section-heading"><div><p class="pd-eyebrow">YOUR ACTIVITY</p><h2>Build rhythm</h2></div><%= link_to "Activity history", dashboard_activity_path, class: "pd-text-link" %></div>
+      <% if @weekly_activity.any?(&:positive?) %>
+        <% maximum_activity = [@weekly_activity.max.to_i, 1].max %>
+        <div class="pd-chart" role="img" aria-label="Your recorded NEXORA activity over the past seven days">
+          <% @weekly_activity.each_with_index do |count, index| %>
+            <div class="pd-chart__column"><span><%= count %></span><div><i style="height: <%= [(count.to_f / maximum_activity * 100).round, 6].max %>px"></i></div><small><%= (Date.current - (6 - index).days).strftime("%a") %></small></div>
+          <% end %>
+        </div>
+        <p class="pd-muted">Based on recorded account, team, and project activity.</p>
+      <% else %>
+        <%= render "participant/shared/empty_state", title: "Your activity will take shape here", description: "Your timeline is ready. It will chart activity when your workspace has recorded events." %>
+      <% end %>
+    </section>
+
+    <section class="pd-panel">
+      <div class="pd-section-heading"><div><p class="pd-eyebrow">KEEP GROWING</p><h2>Learning progress</h2></div><%= link_to "Learning hub", dashboard_learning_path, class: "pd-text-link" %></div>
+      <p class="pd-muted">Learning progress is not saved to your account yet. Continue with the existing Portfolio course.</p>
+      <% @learning_skills.each do |skill| %>
+        <%= link_to skill_path(skill[:slug]), class: "pd-learning-row" do %>
+          <span class="pd-learning-row__icon"><%= skill[:icon] %></span><span><strong><%= skill[:name] %></strong><small><%= skill[:category] %> · Open course</small></span><b aria-hidden="true">→</b>
+        <% end %>
+      <% end %>
+    </section>
+  </div>
+
+  <div class="pd-grid pd-grid--bottom">
+    <section class="pd-panel">
+      <div class="pd-section-heading"><div><p class="pd-eyebrow">RECENTLY</p><h2>Recent activity</h2></div><%= link_to "See history", dashboard_activity_path, class: "pd-text-link" %></div>
+      <% if @recent_activities.empty? %>
+        <%= render "participant/shared/empty_state", title: "A fresh start", description: "Your verified account and future workspace activity will appear here." %>
+      <% else %>
+        <ol class="pd-activity-list">
+          <% @recent_activities.each do |record| %>
+            <%= render "participant/shared/activity_item", record: record, title: activity_title(record), tone: activity_tone(record) %>
+          <% end %>
+        </ol>
+      <% end %>
+    </section>
+    <section class="pd-panel pd-quick-actions">
+      <div class="pd-section-heading"><div><p class="pd-eyebrow">A GOOD NEXT STEP</p><h2>Quick actions</h2></div></div>
+      <%= link_to dashboard_hackathons_path, class: "pd-action-row" do %><span>◇</span><strong>Find a hackathon</strong><b>→</b><% end %>
+      <%= link_to dashboard_teams_path, class: "pd-action-row" do %><span>♧</span><strong>Check your teams</strong><b>→</b><% end %>
+      <%= link_to dashboard_profile_path, class: "pd-action-row" do %><span>◉</span><strong>Polish your profile</strong><b>→</b><% end %>
+      <%= link_to dashboard_security_path, class: "pd-action-row" do %><span>⌑</span><strong>Review account security</strong><b>→</b><% end %>
+    </section>
+  </div>
+</div>

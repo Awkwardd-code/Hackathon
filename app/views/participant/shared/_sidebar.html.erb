@@ -1,0 +1,72 @@
+<aside class="pd-sidebar" data-participant-nav-target="sidebar" aria-label="Participant workspace navigation">
+  <div class="pd-sidebar__brand">
+    <%= link_to dashboard_root_path, aria: { label: "NEXORA dashboard" } do %>
+      <%= image_tag "nexora-logo.svg", alt: "NEXORA", class: "pd-logo" %>
+    <% end %>
+    <button class="pd-sidebar__collapse" type="button" aria-label="Collapse sidebar"
+      data-action="participant-nav#toggleCollapse" data-participant-nav-target="collapse">
+      <span aria-hidden="true">‹</span>
+    </button>
+  </div>
+
+  <nav class="pd-navigation">
+    <p class="pd-navigation__label">Main</p>
+    <% [
+      ["Overview", dashboard_root_path, "⌂"],
+      ["Explore hackathons", dashboard_hackathons_path, "◇"],
+      ["My registrations", dashboard_registrations_path, "▤"],
+      ["My teams", dashboard_teams_path, "♧"],
+      ["My projects", dashboard_projects_path, "◈"],
+      ["Submissions", dashboard_submissions_path, "↗"]
+    ].each do |label, path, icon| %>
+      <%= link_to path, class: "pd-nav-link #{participant_nav_active?(path) ? "is-active" : ""}", title: label,
+        aria: { label: label, current: participant_nav_active?(path) ? "page" : nil } do %>
+        <span class="pd-nav-link__icon" aria-hidden="true"><%= icon %></span>
+        <span class="pd-nav-link__label"><%= label %></span>
+      <% end %>
+    <% end %>
+
+    <p class="pd-navigation__label">Growth</p>
+    <% [
+      ["Learning & skills", dashboard_learning_path, "✳"],
+      ["Achievements", dashboard_achievements_path, "✦"],
+      ["Careers", dashboard_careers_path, "↗"],
+      ["Bounties", dashboard_bounties_path, "◎"]
+    ].each do |label, path, icon| %>
+      <%= link_to path, class: "pd-nav-link #{participant_nav_active?(path) ? "is-active" : ""}", title: label,
+        aria: { label: label, current: participant_nav_active?(path) ? "page" : nil } do %>
+        <span class="pd-nav-link__icon" aria-hidden="true"><%= icon %></span>
+        <span class="pd-nav-link__label"><%= label %></span>
+      <% end %>
+    <% end %>
+
+    <p class="pd-navigation__label">Personal</p>
+    <% [
+      ["Notifications", dashboard_notifications_path, "♧"],
+      ["My profile", dashboard_profile_path, "◉"],
+      ["Account settings", dashboard_settings_path, "⚙"],
+      ["Security", dashboard_security_path, "⌑"],
+      ["Activity history", dashboard_activity_path, "◷"]
+    ].each do |label, path, icon| %>
+      <%= link_to path, class: "pd-nav-link #{participant_nav_active?(path) ? "is-active" : ""}", title: label,
+        aria: { label: label, current: participant_nav_active?(path) ? "page" : nil } do %>
+        <span class="pd-nav-link__icon" aria-hidden="true"><%= icon %></span>
+        <span class="pd-nav-link__label"><%= label %></span>
+        <% if label == "Notifications" && @unread_notifications_count.to_i.positive? %>
+          <span class="pd-nav-link__count"><%= @unread_notifications_count %></span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="pd-sidebar__bottom">
+    <%= link_to "Back to NEXORA", root_path, class: "pd-public-link" %>
+    <div class="pd-sidebar-user">
+      <span class="pd-avatar"><%= current_user.full_name.to_s.split.map { |part| part.first }.first(2).join.upcase %></span>
+      <span class="pd-sidebar-user__copy">
+        <strong><%= current_user.full_name %></strong>
+        <span>Participant</span>
+      </span>
+    </div>
+  </div>
+</aside>

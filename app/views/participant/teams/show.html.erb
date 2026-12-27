@@ -1,0 +1,69 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: @team.name, description: @team.description.presence || "Hackathon team workspace." %>
+  <div class="pd-detail-grid">
+    <section class="pd-panel">
+      <p><%= @team.hackathon.title %> · <%= @memberships.length %> active members</p>
+      <h2>Members</h2>
+      <ul class="pd-member-list">
+        <% @memberships.each do |membership| %>
+          <li>
+            <span class="pd-avatar"><%= membership.user&.full_name.to_s.split.map { |part| part.first }.first(2).join.upcase %></span>
+            <span><strong><%= membership.user&.full_name || "NEXORA member" %></strong><small><%= membership.role.to_s.titleize %></small></span>
+            <% if @can_manage && membership.user_id != @team.leader_id %>
+              <%= button_to "Make leader", transfer_leadership_participant_team_path(@team, member_id: membership.id), method: :post, class: "pd-text-link" %>
+              <%= button_to "Remove", remove_member_participant_team_path(@team, member_id: membership.id), method: :delete, class: "pd-text-link", form: { data: { turbo_confirm: "Remove this member?" } } %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <% if @can_manage %>
+        <%= link_to "Edit team", edit_participant_team_path(@team), class: "pd-button pd-button--secondary" %>
+        <%= button_to "Close team", participant_team_path(@team), method: :delete, class: "pd-button pd-button--secondary", form: { data: { turbo_confirm: "Close this team? Teams with registrations, projects, or submissions cannot be closed." } } %>
+      <% elsif @team.leader_id != current_user.id %>
+        <%= button_to "Leave team", leave_participant_team_path(@team), method: :post, class: "pd-button pd-button--secondary", form: { data: { turbo_confirm: "Leave this team?" } } %>
+      <% end %>
+    </section>
+
+    <aside class="pd-panel">
+      <h2>Hackathon registration</h2>
+      <% registration = Registration.where(user_id: current_user.id, hackathon_id: @team.hackathon_id).first %>
+      <% if registration %>
+        <p>Your registration is <strong><%= registration.status.titleize %></strong>.</p>
+        <%= link_to "View registration", participant_registration_path(registration), class: "pd-text-link" %>
+      <% elsif @team.hackathon.registration_status == "open" %>
+        <p>Register yourself as a member of this team.</p>
+        <%= link_to "Register this team", participant_new_hackathon_registration_path(@team.hackathon_id, team_id: @team.id, participation_type: "team"), class: "pd-button pd-button--primary" %>
+      <% else %>
+        <p>Registration is <%= @team.hackathon.registration_status.to_s.humanize.downcase %>.</p>
+      <% end %>
+      <% if @can_manage %>
+        <h2>Invite a participant</h2>
+        <%= form_with url: invite_participant_team_path(@team), scope: :invitation, class: "pd-form" do |form| %>
+          <%= form.label :email, "Participant email" %>
+          <%= form.email_field :email, required: true, autocomplete: "email" %>
+          <%= form.submit "Send invitation", class: "pd-button pd-button--primary" %>
+        <% end %>
+        <% @invitations.each do |invitation| %>
+          <p><%= invitation.invitee&.full_name || invitation.invitee&.normalized_email %> · <%= invitation.status.to_s.titleize %></p>
+          <% if invitation.status == "pending" && invitation.expires_at&.future? %><%= button_to "Cancel invitation", cancel_invitation_participant_team_path(@team, invitation_id: invitation.id), method: :delete, class: "pd-text-link" %><% end %>
+        <% end %>
+      <% end %>
+    </aside>
+  </div>
+  <section class="pd-panel">
+    <h2>Project workspace</h2>
+    <% if @project %>
+      <p><%= link_to @project.title, participant_project_path(@project), class: "pd-text-link" %></p>
+      <% if @latest_submission %><p>Latest submission: <%= link_to "Version #{@latest_submission.version}", participant_submission_path(@latest_submission), class: "pd-text-link" %></p><% end %>
+    <% else %>
+      <p>Create a project after your team registration is confirmed.</p>
+      <% if Registration.where(user_id: current_user.id, hackathon_id: @team.hackathon_id, team_id: @team.id, status: "confirmed").exists? %>
+        <%= link_to "Create project", new_participant_project_path(hackathon_id: @team.hackathon_id, team_id: @team.id), class: "pd-button pd-button--primary" %>
+      <% end %>
+    <% end %>
+    <h2>Recent team activity</h2>
+    <% if @activities.empty? %><p class="pd-muted">Team activity will appear here.</p><% else %>
+      <ul><% @activities.each do |activity| %><li><%= activity.action.to_s.humanize %> · <%= activity.created_at&.to_fs(:long) %></li><% end %></ul>
+    <% end %>
+  </section>
+</div>

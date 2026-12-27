@@ -1,0 +1,35 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Find a challenge worth building for.", description: "Explore published hackathons and find the right place to bring an idea to life." %>
+  <div class="pd-info-note"><strong>About event details</strong><p>Filters use saved event dates, formats, statuses, and publication records. Category, prize, and featured-event metadata are not modeled yet.</p></div>
+  <% if @invalid_date_filter || @invalid_page %>
+    <div class="pd-toast pd-toast--error" role="alert">One or more date or page filters are invalid. Review the values and try again.</div>
+  <% end %>
+  <%= form_with url: dashboard_hackathons_path, method: :get, class: "pd-filter-bar" do %>
+    <label>Search<input type="search" name="q" value="<%= @filters[:query] %>" placeholder="Search hackathon titles"></label>
+    <label>Format<select name="mode"><option value="">All formats</option><% %w[online in-person hybrid].each do |mode| %><option value="<%= mode %>" <%= "selected" if @filters[:mode] == mode %>><%= mode.titleize %></option><% end %></select></label>
+    <label>Status<select name="status"><option value="">All statuses</option><% Participant::WorkspaceController::HACKATHON_STATUSES.each do |status| %><option value="<%= status %>" <%= "selected" if @filters[:status] == status %>><%= status.titleize %></option><% end %></select></label>
+    <label>Category<select name="category"><option value="">All categories</option><% @categories.each do |category| %><option value="<%= category %>" <%= "selected" if @filters[:category] == category %>><%= category %></option><% end %></select></label>
+    <label>Location<input type="search" name="location" value="<%= @filters[:location] %>" placeholder="City or country"></label>
+    <label>Starts after<input type="date" name="from" value="<%= params[:from] %>"></label>
+    <label>Starts before<input type="date" name="to" value="<%= params[:to] %>"></label>
+    <label>Sort<select name="sort"><option value="starts_at_asc" <%= "selected" if @filters[:sort] == "starts_at_asc" %>>Soonest</option><option value="starts_at_desc" <%= "selected" if @filters[:sort] == "starts_at_desc" %>>Latest</option><option value="title_asc" <%= "selected" if @filters[:sort] == "title_asc" %>>Title A–Z</option></select></label>
+    <label class="pd-checkbox"><input type="checkbox" name="eligible" value="1" <%= "checked" if @filters[:eligible] %>>Show events I can register for</label>
+    <button class="pd-button" type="submit">Apply filters</button>
+  <% end %>
+
+  <div class="pd-results-heading"><p><strong><%= @total_count %></strong> published hackathons</p><%= link_to "Clear filters", dashboard_hackathons_path, class: "pd-text-link" %></div>
+  <% if @hackathons.empty? %>
+    <%= render "participant/shared/empty_state", title: "No matches this time", description: "Try a different search or clear a filter. Only published hackathon records are shown here.", link: link_to("Clear filters", dashboard_hackathons_path, class: "pd-button pd-button--secondary") %>
+  <% else %>
+    <div class="pd-card-grid">
+      <% @hackathons.each_with_index do |hackathon, index| %><%= render "participant/shared/hackathon_card", hackathon: hackathon, index: index %><% end %>
+    </div>
+    <% if @total_pages > 1 %>
+      <nav class="pd-pagination" aria-label="Hackathon pages">
+        <% if @page > 1 %><%= link_to "← Previous", dashboard_hackathons_path(request.query_parameters.merge(page: @page - 1)) %><% end %>
+        <span>Page <%= @page %> of <%= @total_pages %></span>
+        <% if @page < @total_pages %><%= link_to "Next →", dashboard_hackathons_path(request.query_parameters.merge(page: @page + 1)) %><% end %>
+      </nav>
+    <% end %>
+  <% end %>
+</div>

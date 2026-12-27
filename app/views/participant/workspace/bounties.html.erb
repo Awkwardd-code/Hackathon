@@ -1,0 +1,7 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Small missions. Real momentum.", description: "Find focused challenges, contribute your skills, and earn recognition." %>
+  <div class="pd-info-note"><strong>Bounty data is not available yet</strong><p>Search, category, and reward filters will be available once bounty listings are backed by participant-safe endpoints.</p></div>
+  <div class="pd-panel">
+    <%= render "participant/shared/empty_state", title: "No bounty listings are available", description: "The public bounties page is a UI preview and there is no bounty, saved-bounty, or bounty-submission backend yet.", icon: "◎", link: link_to("Visit the public bounties page", bounties_path, class: "pd-button pd-button--secondary") %>
+  </div>
+</div>

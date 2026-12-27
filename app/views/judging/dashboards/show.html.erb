@@ -1,0 +1,6 @@
+<main class="container">
+  <h1>Welcome, <%= current_user.full_name %></h1>
+  <p>Your judge account is active. Explore upcoming events and opportunities.</p>
+  <p><%= link_to "Browse hackathons", hackathons_path %></p>
+  <p><%= link_to "Manage account security", authentication_account_security_path %></p>
+</main>

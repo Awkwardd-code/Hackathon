@@ -1,0 +1,64 @@
+<% content_for :title, "Choose your NEXORA path | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "YOUR NEXORA JOURNEY",
+        title: "How will you use NEXORA?",
+        description: "Choose the path that best describes what you want to do." %>
+
+      <%= render "authentication/shared/auth_flash" %>
+
+      <form class="auth-role-form" action="<%= register_path %>" method="get">
+        <fieldset class="auth-role-options">
+          <legend class="auth-visually-hidden">Choose an account type</legend>
+
+          <label class="auth-role-card auth-role-card--participant" for="role-participant">
+            <input id="role-participant" type="radio" name="account_type" value="participant" required <%= "checked" if @account_type == "participant" %>>
+            <span class="auth-role-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="10" r="5" stroke="currentColor" stroke-width="2"/><path d="M6 26c.8-5 4.1-8 10-8s9.2 3 10 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m23 8 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="auth-role-card__copy">
+              <strong>Participant</strong>
+              <span>Discover hackathons, build teams, submit projects, and showcase your talent.</span>
+            </span>
+            <span class="auth-role-card__radio" aria-hidden="true"></span>
+          </label>
+
+          <label class="auth-role-card auth-role-card--organization" for="role-organization">
+            <input id="role-organization" type="radio" name="account_type" value="organization" required <%= "checked" if @account_type == "organization" %>>
+            <span class="auth-role-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><path d="M5 27V12l11-7 11 7v15H5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 27v-8h8v8M10 13h.01M16 13h.01M22 13h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="auth-role-card__copy">
+              <strong>Organization</strong>
+              <span>Create hackathons, manage events, and connect with innovative participants.</span>
+            </span>
+            <span class="auth-role-card__radio" aria-hidden="true"></span>
+          </label>
+
+          <label class="auth-role-card auth-role-card--judge" for="role-judge">
+            <input id="role-judge" type="radio" name="account_type" value="judge" required <%= "checked" if @account_type == "judge" %>>
+            <span class="auth-role-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><path d="M16 5v22M9 9h14M9 9l-5 9h10L9 9ZM23 9l-5 9h10l-5-9ZM10 27h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="auth-role-card__copy">
+              <strong>Judge</strong>
+              <span>Evaluate projects, provide feedback, and recognize outstanding innovation.</span>
+            </span>
+            <span class="auth-role-card__radio" aria-hidden="true"></span>
+          </label>
+        </fieldset>
+
+        <button class="auth-button auth-button--primary" type="submit">
+          Continue to sign up <span aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">Already started? <%= link_to "Create your account", register_path %></p>
+      <%= render "authentication/shared/auth_footer" %>
+    </div>
+  </section>
+</div>

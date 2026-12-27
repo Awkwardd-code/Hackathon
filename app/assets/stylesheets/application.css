@@ -84,6 +84,79 @@ summary:focus-visible {
   transform: translateY(0);
 }
 
+.public-directory {
+  width: min(100% - 3rem, 1100px);
+  margin: 4rem auto;
+}
+
+.public-directory__header {
+  max-width: 720px;
+  margin-bottom: 2rem;
+}
+
+.public-directory__eyebrow {
+  color: var(--nexora-green);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.public-directory__header h1 {
+  margin: 0.5rem 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.08;
+}
+
+.public-directory__header > p:last-child,
+.public-directory__card > p {
+  color: var(--nexora-muted);
+}
+
+.public-directory__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  margin-block: 1rem 3rem;
+}
+
+.public-directory__card {
+  padding: 1.25rem;
+  border: 1px solid var(--nexora-border);
+  border-radius: 0.9rem;
+  background: var(--nexora-surface);
+}
+
+.public-directory__card h2,
+.public-directory__card h3 {
+  margin-top: 0;
+}
+
+.public-directory__link {
+  display: inline-flex;
+  margin-top: 0.5rem;
+  color: var(--nexora-green);
+  font-weight: 700;
+}
+
+.public-directory__empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--nexora-border);
+  border-radius: 0.8rem;
+  color: var(--nexora-muted);
+}
+
+.public-announcements {
+  padding: 3rem 0;
+  background: var(--nexora-surface);
+}
+
+.public-announcement__body {
+  max-width: 760px;
+  color: var(--nexora-muted);
+  font-size: 1.05rem;
+}
+
 .site-header {
   position: sticky;
   top: 0;

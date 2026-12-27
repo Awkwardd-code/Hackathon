@@ -1,0 +1,10 @@
+.git
+.bundle
+.env*
+config/master.key
+config/credentials/*.key
+log/*
+tmp/*
+node_modules
+public/assets
+.github

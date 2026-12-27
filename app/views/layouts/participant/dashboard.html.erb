@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for(:title) || "#{@page_title || "Workspace"} | NEXORA" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f7f7fb">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <%= favicon_link_tag "nexora-logo.svg", type: "image/svg+xml" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "dashboard", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="participant-dashboard">
+    <a class="pd-skip" href="#dashboard-main">Skip to dashboard content</a>
+    <div class="pd-app" data-controller="participant-nav"
+      data-action="keydown@window->participant-nav#keydown turbo:visit@document->participant-nav#startLoading turbo:load@document->participant-nav#finishLoading turbo:fetch-request-error@document->participant-nav#requestFailed">
+      <%= render "participant/shared/sidebar" %>
+      <div class="pd-workspace">
+        <%= render "participant/shared/topbar" %>
+        <% if flash[:alert].present? %>
+          <div class="pd-toast pd-toast--error" role="alert"><%= flash[:alert] %></div>
+        <% elsif flash[:notice].present? %>
+          <div class="pd-toast" role="status"><%= flash[:notice] %></div>
+        <% end %>
+        <div class="pd-loading-state" hidden role="status" aria-live="polite" data-participant-nav-target="loading">
+          <span class="pd-visually-hidden">Loading dashboard page</span>
+          <div class="pd-skeleton pd-skeleton--heading" aria-hidden="true"></div>
+          <div class="pd-skeleton-grid" aria-hidden="true"><i class="pd-skeleton"></i><i class="pd-skeleton"></i><i class="pd-skeleton"></i></div>
+          <div class="pd-skeleton pd-skeleton--content" aria-hidden="true"></div>
+        </div>
+        <div class="pd-toast pd-toast--error" hidden role="alert" data-participant-nav-target="loadError">
+          The request could not be completed. Your changes may not have been saved.
+          <%= link_to "Return to overview", "/dashboard" %>
+        </div>
+        <main class="pd-main" id="dashboard-main" aria-busy="false" data-participant-nav-target="main">
+          <%= yield %>
+        </main>
+        <footer class="pd-footer">
+          <span>© <%= Date.current.year %> NEXORA</span>
+          <span>Build your next big idea.</span>
+        </footer>
+      </div>
+      <button class="pd-backdrop" type="button" aria-label="Close navigation"
+        data-participant-nav-target="backdrop" data-action="participant-nav#close"></button>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= @page_title.present? ? "#{@page_title} | NEXORA Admin" : "NEXORA Admin" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= favicon_link_tag "nexora-logo.svg", type: "image/svg+xml" %>
+    <%= stylesheet_link_tag :app, "admin_dashboard", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="admin-body">
+    <a class="admin-skip-link" href="#admin-main">Skip to admin content</a>
+    <div class="admin-shell" data-controller="admin-navigation" data-action="keydown.esc@window->admin-navigation#closeMobile">
+      <%= render "shared/admin/sidebar" %>
+      <button class="admin-backdrop" type="button" aria-label="Close navigation" data-action="admin-navigation#closeMobile"></button>
+      <div class="admin-main">
+        <%= render "shared/admin/topbar" %>
+        <main class="admin-content" id="admin-main">
+          <% flash.each do |type, message| %>
+            <div class="admin-flash admin-flash--<%= type == "alert" ? "alert" : "notice" %>" role="<%= type == "alert" ? "alert" : "status" %>"><%= message %></div>
+          <% end %>
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

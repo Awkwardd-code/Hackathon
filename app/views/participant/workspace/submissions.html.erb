@@ -1,0 +1,17 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Your work, ready for the world.", description: "Review versioned submissions for projects you own or teams you belong to." %>
+  <% if @submissions.empty? %>
+    <div class="pd-panel"><%= render "participant/shared/empty_state", title: "No submissions to show", description: "Create a project draft and submit it before the event deadline.", icon: "↗", link: link_to("View projects", dashboard_projects_path, class: "pd-button pd-button--secondary") %></div>
+  <% else %>
+    <div class="pd-table-wrap"><table class="pd-table">
+      <thead><tr><th>Project</th><th>Hackathon & team</th><th>Status</th><th>Last updated</th><th>Links</th></tr></thead>
+      <tbody><% @submissions.each do |submission| %><tr>
+        <td><strong><%= submission.title %></strong><small><%= submission.description.to_s.truncate(90) %></small></td>
+        <td><%= submission.hackathon&.title || "Unavailable" %><small><%= submission.team&.name || "Individual" %></small></td>
+        <td><span class="pd-pill"><%= submission.status.to_s.titleize %> · v<%= submission.version %></span><% if submission.is_demo? %><small>Demo data</small><% end %></td>
+        <td><%= submission.updated_at&.to_date&.to_fs(:long) || "—" %></td>
+        <td><%= link_to "Submission details", participant_submission_path(submission), class: "pd-text-link" %></td>
+      </tr><% end %></tbody>
+    </table></div>
+  <% end %>
+</div>

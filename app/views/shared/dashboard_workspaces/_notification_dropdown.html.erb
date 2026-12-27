@@ -1,0 +1,8 @@
+<details class="wd-notifications">
+  <summary aria-label="Open notifications"><span aria-hidden="true">◌</span></summary>
+  <div class="wd-notifications__menu">
+    <strong>Notifications</strong>
+    <p><%= @workspace_kind == "organization" ? "Organization notification records are not connected yet." : "Judge notification records are not connected yet." %></p>
+    <%= link_to "Open notification center", @workspace_kind == "organization" ? "/organization/notifications" : "/judge/notifications" %>
+  </div>
+</details>

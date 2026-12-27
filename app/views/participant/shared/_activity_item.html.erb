@@ -1,0 +1,7 @@
+<li class="pd-activity-item">
+  <span class="pd-activity-item__dot pd-activity-item__dot--<%= tone %>" aria-hidden="true"></span>
+  <div>
+    <p><strong><%= title %></strong><% if local_assigns[:detail].present? %> <%= detail %><% end %></p>
+    <time datetime="<%= record.created_at&.iso8601 %>"><%= record.created_at ? time_ago_in_words(record.created_at) + " ago" : "Recently" %></time>
+  </div>
+</li>

@@ -1,0 +1,2 @@
+<section class="ip-page-hero"><div class="ip-container"><p class="ip-eyebrow">Explore NEXORA</p><h1>HTML Sitemap</h1><p>Browse public pages by topic. Some features and workflows may be previews; each page explains its current availability.</p></div></section>
+<section class="ip-section"><div class="ip-container ip-sitemap-grid"><% @sitemap_groups.each do |group, links| %><section><h2><%= group %></h2><ul><% links.each do |label, path| %><li><%= link_to label, path %></li><% end %></ul></section><% end %></div></section>

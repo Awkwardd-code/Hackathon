@@ -1,0 +1,10 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Join #{@invitation.team.name}?", description: "Confirm this invitation to join the team for #{@invitation.hackathon.title}." %>
+  <section class="pd-panel">
+    <p>Invited by <strong><%= @invitation.inviter&.full_name || "A NEXORA participant" %></strong>.</p>
+    <div class="pd-form__actions">
+      <%= button_to "Accept invitation", accept_participant_team_invitation_token_path(token: params[:token]), method: :post, class: "pd-button pd-button--primary" %>
+      <%= button_to "Decline invitation", reject_participant_team_invitation_path(@invitation), method: :post, class: "pd-button pd-button--secondary" %>
+    </div>
+  </section>
+</div>

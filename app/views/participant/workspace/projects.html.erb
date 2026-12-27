@@ -1,0 +1,19 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "From first sketch to finished project.", description: "Create and manage project drafts connected to your confirmed hackathon registrations." %>
+  <div class="pd-form__actions"><%= link_to "Create project", new_participant_project_path, class: "pd-button pd-button--primary" %></div>
+  <% if @projects.empty? %>
+    <div class="pd-panel"><%= render "participant/shared/empty_state", title: "Your project board is clear", description: "Start a project after your hackathon registration is confirmed.", icon: "◈", link: link_to("Explore hackathons", dashboard_hackathons_path, class: "pd-button pd-button--secondary") %></div>
+  <% else %>
+    <div class="pd-card-grid">
+      <% @projects.each_with_index do |project, index| %>
+        <article class="pd-panel pd-project-card">
+          <div class="pd-project-card__banner pd-project-card__banner--<%= index % 4 %>"><span>PROJECT</span><b>◈</b></div>
+          <div class="pd-card-meta"><span class="pd-pill"><%= project.status.to_s.titleize %></span><% if project.is_demo? %><span class="pd-pill">Demo</span><% end %><span>Updated <%= project.updated_at&.to_date&.to_fs(:long) || "recently" %></span></div>
+          <h2><%= project.title %></h2><p><%= project.short_description.presence || project.description.presence || "No project description yet." %></p>
+          <dl class="pd-project-links"><div><dt>Hackathon</dt><dd><%= project.hackathon&.title || "Unavailable" %></dd></div><div><dt>Team</dt><dd><%= project.team&.name || "Individual" %></dd></div></dl>
+          <%= link_to "Open project", participant_project_path(project), class: "pd-button pd-button--secondary" %>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+</div>

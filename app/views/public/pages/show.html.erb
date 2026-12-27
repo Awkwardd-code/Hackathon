@@ -1,1 +1,12 @@
-<%# Intentionally blank placeholder; page content is outside the current scope. %>
+<div class="information-page" data-information-page="<%= @page_key %>">
+  <% case @page_data.fetch(:group) %>
+  <% when "company" %>
+    <%= render partial: "public/pages/company" %>
+  <% when "legal" %>
+    <%= render partial: "public/pages/legal" %>
+  <% when "security" %>
+    <%= render partial: "public/pages/security" %>
+  <% when "status" %>
+    <%= render partial: "public/pages/status" %>
+  <% end %>
+</div>

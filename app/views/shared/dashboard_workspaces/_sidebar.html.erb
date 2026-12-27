@@ -1,0 +1,28 @@
+<aside class="wd-sidebar" data-workspace-nav-target="sidebar" aria-label="<%= @workspace_kind.capitalize %> navigation">
+  <div class="wd-brand">
+    <%= link_to image_tag("nexora-logo.svg", alt: "NEXORA", class: "wd-logo"), @workspace_kind == "organization" ? "/organization/dashboard" : "/judge/dashboard" %>
+    <button class="wd-collapse" type="button" aria-label="Collapse navigation" data-action="workspace-nav#collapse"><span aria-hidden="true">‹</span></button>
+  </div>
+  <div class="wd-workspace-badge">
+    <span class="wd-workspace-badge__icon" aria-hidden="true"><%= @workspace_kind == "organization" ? "O" : "J" %></span>
+    <span><strong><%= @workspace_kind == "organization" ? "Organization" : "Judge" %></strong><small>Workspace</small></span>
+    <span class="wd-presence" aria-label="Account active"></span>
+  </div>
+  <nav class="wd-nav">
+    <% @workspace_navigation.each do |group, links| %>
+      <section class="wd-nav-group" aria-label="<%= group.downcase %>">
+        <p class="wd-nav-label"><%= group %></p>
+        <% links.each do |label, path, key| %>
+          <%= link_to path, class: ["wd-nav-link", ("is-active" if @page_key == key)], "aria-label": label, "aria-current": (@page_key == key ? "page" : nil) do %>
+            <span class="wd-nav-mark" aria-hidden="true"><%= label.first %></span>
+            <span class="wd-nav-text"><%= label %></span>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+  </nav>
+  <div class="wd-sidebar-bottom">
+    <%= button_to "Sign out", @workspace_kind == "organization" ? "/organization/logout" : "/judge/logout", method: :post, class: "wd-signout" %>
+  </div>
+</aside>
+<button class="wd-backdrop" type="button" aria-label="Close navigation" data-workspace-nav-target="backdrop" data-action="workspace-nav#close"></button>

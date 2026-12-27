@@ -1,0 +1,57 @@
+<% content_for :title, "Verify your email | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "ALMOST THERE",
+        title: "One last step!",
+        description: "Verify your email to unlock your NEXORA experience." %>
+
+      <%= render "authentication/shared/auth_flash" %>
+
+      <div class="auth-email-preview">
+        <span class="auth-email-preview__icon" aria-hidden="true">@</span>
+        <span>Verification for <strong><%= @pending_registration&.email || "your email address" %></strong></span>
+      </div>
+
+      <div data-controller="verification-code" data-verification-code-expiry-seconds-value="<%= Authentication::Configuration.value(:verification_code_expiry_minutes) * 60 %>">
+        <%= form_with url: verify_email_path, method: :post, class: "auth-form auth-verification-form" do %>
+          <p class="auth-field__label" id="verification-code-label">Enter your verification code</p>
+          <div class="auth-code-inputs" role="group" aria-labelledby="verification-code-label">
+            <% Authentication::Configuration.value(:verification_code_length).times do |index| %>
+              <input
+                id="verification-code-<%= index + 1 %>"
+                class="auth-code-input"
+                type="text"
+                name="code_characters[]"
+                inputmode="text"
+                maxlength="1"
+                pattern="[A-Za-z0-9]"
+                autocomplete="<%= index.zero? ? "one-time-code" : "off" %>"
+                aria-label="Character <%= index + 1 %> of <%= Authentication::Configuration.value(:verification_code_length) %>"
+                required
+                data-verification-code-target="input"
+                data-action="input->verification-code#input keydown->verification-code#keydown paste->verification-code#paste">
+            <% end %>
+          </div>
+          <input type="hidden" name="code" data-verification-code-target="value">
+          <p class="auth-code-count" data-verification-code-target="count" aria-live="polite">0 of <%= Authentication::Configuration.value(:verification_code_length) %> characters entered</p>
+
+          <button class="auth-button auth-button--primary" type="submit">
+            Verify email <span aria-hidden="true">→</span>
+          </button>
+        <% end %>
+
+        <div class="auth-code-resend">
+          <span data-verification-code-target="timer" aria-live="polite">Code expires in <%= "%02d:%02d" % [Authentication::Configuration.value(:verification_code_expiry_minutes), 0] %></span>
+          <%= button_to "Resend code", resend_verification_path, method: :post, class: "auth-text-link" %>
+          <span data-verification-code-target="status" class="auth-code-resend__status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <p class="auth-switch">Wrong email? <%= link_to "Change it", register_path %></p>
+      <%= render "authentication/shared/auth_footer" %>
+    </div>
+  </section>
+</div>

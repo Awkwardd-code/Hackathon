@@ -1,0 +1,5 @@
+<article class="pd-stat-card pd-stat-card--<%= stat[:tone] %>">
+  <span class="pd-stat-card__label"><%= stat[:label] %></span>
+  <strong><%= stat[:value].nil? ? "—" : stat[:value] %></strong>
+  <span class="pd-stat-card__note"><%= stat[:note] %></span>
+</article>

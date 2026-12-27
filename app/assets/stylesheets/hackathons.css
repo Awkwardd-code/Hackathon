@@ -608,6 +608,14 @@
   background: #e6a445;
 }
 
+.hackathon-card__status--closed {
+  color: #926125;
+}
+
+.hackathon-card__status--closed i {
+  background: #e6a445;
+}
+
 .hackathon-card__status--past {
   color: #737b80;
 }
@@ -646,9 +654,30 @@
   font-weight: 600;
 }
 
-.hackathon-card__date span {
+.hackathon-card__date > span:first-child {
   color: #bf5935;
   font-size: 0.85rem;
+}
+
+.hackathon-card__description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0.45rem 0 0;
+  color: #626b70;
+  font-size: 0.62rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.hackathon-card--preview {
+  max-width: 340px;
+}
+
+.wd-public-preview {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 1rem;
 }
 
 .hackathon-card__topics {

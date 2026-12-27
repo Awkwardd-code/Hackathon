@@ -1,0 +1,5 @@
+<% if events.any? %>
+  <ol class="admin-timeline"><% events.each do |event| %><li><span class="admin-timeline__dot"></span><div><strong><%= event.event_type.humanize %></strong><p>Authentication audit event · <%= admin_date(event.created_at) %></p></div><span class="admin-status is-neutral">Recorded</span></li><% end %></ol>
+<% else %>
+  <%= render "shared/admin/empty_state", title: "No authentication events", description: "No authentication audit records are associated with this account." %>
+<% end %>

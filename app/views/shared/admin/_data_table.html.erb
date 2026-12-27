@@ -1,0 +1,30 @@
+<% table_data = local_assigns.fetch(:table_data) %>
+<% statuses = table_data[:rows].filter_map { |row| row[:status].presence }.uniq %>
+<% has_actions = table_data[:rows].any? { |row| row[:path].present? } %>
+<section class="admin-panel admin-data-panel">
+  <div class="admin-panel__heading"><div><h2><%= table_data[:title] %></h2><p><%= table_data[:note] || "Showing up to the latest 100 available records." %></p></div></div>
+  <% if table_data[:rows].any? %>
+    <div data-controller="admin-table" class="admin-table-wrap">
+      <div class="admin-table-toolbar">
+        <label class="admin-table-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search loaded records</span><input type="search" placeholder="Search loaded records..." data-admin-table-target="search" data-action="input->admin-table#search"></label>
+        <% if statuses.any? %><label class="admin-filter-label">Status <select data-admin-table-target="statusFilter" data-action="change->admin-table#filter"><option value="">All statuses</option><% statuses.each do |status| %><option value="<%= status %>"><%= status.humanize %></option><% end %></select></label><% end %>
+        <span class="admin-table-count" aria-live="polite" data-admin-table-target="count"></span>
+      </div>
+      <table class="admin-table">
+        <thead><tr><% table_data[:columns].each do |key, label| %><th scope="col"><button type="button" data-sort-key="<%= key %>" data-action="admin-table#sort"><%= label %><span aria-hidden="true">↕</span></button></th><% end %><% if has_actions %><th scope="col"><span class="sr-only">Actions</span></th><% end %></tr></thead>
+        <tbody>
+          <% table_data[:rows].each do |row| %>
+            <tr data-admin-table-target="row" data-search="<%= row.except(:path).values.join(" ") %>" data-status="<%= row[:status] %>">
+              <% table_data[:columns].each do |key, _| %><td><% if key == :status %><%= render "shared/admin/status_badge", status: row[key] %><% else %><%= row[key].presence || "—" %><% end %></td><% end %>
+              <% if has_actions %><td><%= link_to("View", row[:path], class: "admin-table-action") if row[:path].present? %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <%= render "shared/admin/empty_state", title: "No matching records", description: "Try a different search or status filter.", table_controlled: true %>
+      <div class="admin-table-pagination"><span data-admin-table-target="pageInfo"></span><div><button type="button" aria-label="Previous page" data-admin-table-target="previous" data-action="admin-table#previous">←</button><button type="button" aria-label="Next page" data-admin-table-target="next" data-action="admin-table#next">→</button></div></div>
+    </div>
+  <% else %>
+    <%= render "shared/admin/empty_state", title: "No records available", description: "No matching records are currently stored in this environment." %>
+  <% end %>
+</section>

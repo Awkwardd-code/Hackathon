@@ -20,9 +20,11 @@ gem "jbuilder"
 # gem "redis", ">= 4.0.1"
 
 gem "mongoid", "~> 9.0"
+gem "cloudinary", ">= 2.4"
 gem "dotenv-rails"
 gem "bcrypt", "~> 3.1.7"
 gem "omniauth-google-oauth2"
+gem "csv"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -51,3 +53,5 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+gem "omniauth-rails_csrf_protection", ">= 2.0"

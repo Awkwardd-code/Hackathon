@@ -1,0 +1,5 @@
+<h1>Verify your email</h1>
+<p>Use this one-time code to verify your NEXORA account:</p>
+<p style="font-size: 28px; font-weight: 700; letter-spacing: 0.24em;"><%= @verification_code %></p>
+<p>This code expires in <%= Authentication::Configuration.value(:verification_code_expiry_minutes) %> minutes and can only be used once.</p>
+<p>If you did not start this registration, you can ignore this email.</p>

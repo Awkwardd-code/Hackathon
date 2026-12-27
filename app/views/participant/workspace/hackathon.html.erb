@@ -1,0 +1,28 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", eyebrow: @hackathon.status.to_s.titleize, title: @hackathon.title, description: @hackathon.description %>
+  <div class="pd-detail-grid">
+    <section class="pd-panel">
+      <h2>Event overview</h2>
+      <dl class="pd-detail-list">
+        <div><dt>Organizer</dt><dd><%= @organization&.name || "Not listed" %></dd></div>
+        <div><dt>Format</dt><dd><%= @hackathon.mode.to_s.titleize.presence || "Not announced" %></dd></div>
+        <div><dt>Starts</dt><dd><%= @hackathon.starts_at&.to_fs(:long) || "Not announced" %></dd></div>
+        <div><dt>Ends</dt><dd><%= @hackathon.ends_at&.to_fs(:long) || "Not announced" %></dd></div>
+        <div><dt>Teams in workspace</dt><dd><%= @team_count %></dd></div>
+      </dl>
+    </section>
+    <aside class="pd-panel">
+      <h2>Registration</h2>
+      <p><strong><%= @hackathon.registration_status.to_s.titleize %></strong></p>
+      <% if @hackathon.registration_status == "open" %>
+        <% if @hackathon.participation_settings["mode"] == "teams" %>
+          <%= link_to "Create a team", new_participant_team_path(hackathon_id: @hackathon.id), class: "pd-button pd-button--primary" %>
+        <% else %>
+          <%= link_to "Register", participant_new_hackathon_registration_path(@hackathon.id), class: "pd-button pd-button--primary" %>
+        <% end %>
+      <% end %>
+      <p>Eligibility, capacity, and required documents are checked before your registration is saved.</p>
+      <%= link_to "Browse public hackathons", hackathons_path, class: "pd-button pd-button--secondary" %>
+    </aside>
+  </div>
+</div>

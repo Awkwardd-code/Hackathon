@@ -1,0 +1,35 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Better ideas are built together.", description: "Manage team memberships, invitations, and team workspaces." %>
+  <div class="pd-form__actions"><%= link_to "Create a team", new_participant_team_path, class: "pd-button pd-button--primary" %></div>
+  <% if @incoming_invitations.present? %>
+    <section class="pd-panel"><h2>Team invitations</h2>
+      <% @incoming_invitations.each do |invitation| %>
+        <div class="pd-form__actions"><p><strong><%= invitation.team&.name || "Team" %></strong> · <%= invitation.hackathon&.title %></p>
+          <%= button_to "Accept", accept_participant_team_invitation_path(invitation), method: :post, class: "pd-button pd-button--primary" %>
+          <%= button_to "Decline", reject_participant_team_invitation_path(invitation), method: :post, class: "pd-button pd-button--secondary" %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+  <% if @teams.empty? %>
+    <div class="pd-panel"><%= render "participant/shared/empty_state", title: "No teams yet", description: "Create a team for an open team hackathon or accept an invitation to join one.", icon: "♧", link: link_to("Explore hackathons", dashboard_hackathons_path, class: "pd-button pd-button--secondary") %></div>
+  <% else %>
+    <div class="pd-card-grid">
+      <% @teams.each do |team| %>
+        <% membership = @memberships.find { |item| item.team_id == team.id } %>
+        <article class="pd-panel pd-team-card">
+          <span class="pd-team-card__icon">♧</span><span class="pd-pill"><%= membership&.role.to_s.titleize %></span>
+          <h2><%= team.name %></h2><p><%= team.description.presence || "No team description provided." %></p>
+          <p class="pd-muted"><%= team.hackathon&.title || "Hackathon not available" %></p>
+          <h3>Team members</h3>
+          <ul class="pd-member-list">
+            <% Array(@team_members_by_team[team.id]).each do |member| %>
+              <li><span class="pd-avatar"><%= member.user&.full_name.to_s.split.map { |part| part.first }.first(2).join.upcase %></span><span><strong><%= member.user&.full_name || "NEXORA member" %></strong><small><%= member.role.to_s.titleize %></small></span></li>
+            <% end %>
+          </ul>
+          <%= link_to "Open team workspace", participant_team_path(team), class: "pd-button pd-button--secondary" %>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+</div>

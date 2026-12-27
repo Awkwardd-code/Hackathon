@@ -1,0 +1,88 @@
+<% content_for :title, "Create your account | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner auth-panel__inner--registration">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "MAKE YOUR NEXT MOVE",
+        title: "Let's build something amazing.",
+        description: "Create your NEXORA account and join a community built around big ideas." %>
+
+      <% if @account_type.present? %>
+        <div class="auth-role-summary">
+          <span class="auth-role-summary__dot" aria-hidden="true"></span>
+          <span>Selected path: <strong><%= @account_type.titleize %></strong></span>
+          <%= link_to "Change", registration_account_type_path %>
+        </div>
+      <% else %>
+        <p class="auth-role-prompt">First, <%= link_to "choose how you'll use NEXORA", registration_account_type_path %>.</p>
+      <% end %>
+
+      <%= render "authentication/shared/auth_flash" %>
+
+      <%= form_with url: register_path, method: :post, class: "auth-form", autocomplete: "on",
+        data: { controller: "auth-form" } do %>
+        <div class="auth-field">
+          <label for="registration-name">Full name</label>
+          <input id="registration-name" name="full_name" class="auth-input" type="text" value="<%= params[:full_name] %>" autocomplete="name" placeholder="Your name" maxlength="120" required>
+        </div>
+        <div class="auth-field">
+          <label for="registration-email">Email address</label>
+          <input id="registration-email" name="email" class="auth-input" type="email" value="<%= params[:email] %>" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <%= hidden_field_tag :account_type, @account_type %>
+
+        <div data-controller="password-strength">
+          <%= render "authentication/shared/password_field",
+            id: "registration-password",
+            name: "password",
+            label: "Password",
+            autocomplete: "new-password",
+            password_role: "primary",
+            strength: true,
+            validate_match: true %>
+          <div class="auth-password-strength">
+            <div class="auth-password-strength__heading">
+              <span>Password strength</span>
+              <strong data-password-strength-target="label">Not entered</strong>
+            </div>
+            <div class="auth-password-strength__meter" aria-hidden="true">
+              <span data-password-strength-target="meter"></span>
+            </div>
+            <ul class="auth-password-requirements" aria-label="Password requirements">
+              <li data-password-strength-target="requirement" data-requirement="length">8 or more characters</li>
+              <li data-password-strength-target="requirement" data-requirement="case">Uppercase and lowercase letters</li>
+              <li data-password-strength-target="requirement" data-requirement="number">At least one number</li>
+              <li data-password-strength-target="requirement" data-requirement="symbol">At least one symbol</li>
+            </ul>
+          </div>
+        </div>
+
+        <%= render "authentication/shared/password_field",
+          id: "registration-password-confirm",
+          name: "password_confirmation",
+          label: "Confirm password",
+          autocomplete: "new-password",
+          password_role: "confirmation",
+          validate_match: true %>
+
+        <label class="auth-check auth-check--terms" for="registration-terms">
+          <input id="registration-terms" name="terms_accepted" type="checkbox" value="1" required>
+          <span class="auth-check__box" aria-hidden="true"></span>
+          <span>I agree to the <%= link_to "Terms", "/terms", class: "auth-text-link" %> and <%= link_to "Privacy Policy", "/privacy", class: "auth-text-link" %>.</span>
+        </label>
+
+        <button class="auth-button auth-button--primary" type="submit" <%= "disabled" unless @account_type.present? %>>
+          Create account <span aria-hidden="true">→</span>
+        </button>
+      <% end %>
+
+      <div class="auth-divider"><span>OR SIGN UP WITH</span></div>
+      <%= render "authentication/shared/social_login" %>
+
+      <p class="auth-switch">Already have an account? <%= link_to "Sign in", login_path %></p>
+      <%= render "authentication/shared/auth_footer" %>
+    </div>
+  </section>
+</div>

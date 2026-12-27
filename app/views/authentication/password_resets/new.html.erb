@@ -1,0 +1,28 @@
+<% content_for :title, "Reset your password | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner auth-panel__inner--compact">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "ACCOUNT RECOVERY",
+        title: "Forgot your password?",
+        description: "No worries. Let's help you get back to NEXORA." %>
+
+      <%= render "authentication/shared/auth_flash" %>
+
+      <%= form_with url: forgot_password_path, method: :post, class: "auth-form", autocomplete: "on" do %>
+        <div class="auth-field">
+          <label for="recovery-email">Email address</label>
+          <input id="recovery-email" name="email" class="auth-input" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <button class="auth-button auth-button--primary" type="submit">
+          Send reset instructions <span aria-hidden="true">→</span>
+        </button>
+      <% end %>
+
+      <p class="auth-back-link"><%= link_to "← Back to sign in", login_path %></p>
+      <%= render "authentication/shared/auth_footer" %>
+    </div>
+  </section>
+</div>

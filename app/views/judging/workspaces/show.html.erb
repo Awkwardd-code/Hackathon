@@ -1,0 +1,134 @@
+<% content_for :title, "#{@page.first} | NEXORA" %>
+<section class="wd-page">
+  <header class="wd-page-header">
+    <div>
+      <p class="wd-eyebrow"><%= @page.last %></p>
+      <h1><%= @page.first %></h1>
+      <p class="wd-page-description"><%= @page.second %></p>
+      <% if @judge_assignments.empty? %><p class="wd-inline-note"><span aria-hidden="true">i</span> No judge assignments are linked to this account yet.</p><% end %>
+    </div>
+    <div class="wd-header-actions">
+      <% if @page_key == "overview" || @page_key == "hackathons" %><%= link_to "View my hackathons", "/judge/hackathons", class: "wd-button wd-button--primary" %><% end %>
+      <% if @page_key == "submission_detail" && @submission %><%= link_to "Open evaluation", "/judge/submissions/#{@submission.id}/review", class: "wd-button wd-button--primary" %><% end %>
+    </div>
+  </header>
+
+  <% if @page_key == "overview" %>
+    <div class="wd-profile-strip"><span class="wd-avatar wd-avatar--large"><%= current_user.full_name.to_s.first&.upcase || "J" %></span><div><h2><%= current_user.full_name.presence || "Judge" %></h2><p>Judge profile and expertise details are not yet modeled.</p></div><span class="wd-status wd-status--info">Availability not set</span></div>
+    <div class="wd-stats">
+      <% @stats.each_with_index do |(label, value, detail), index| %><article class="wd-stat wd-stat--<%= index %>"><span class="wd-stat__label"><%= label %></span><strong><%= value %></strong><small><%= detail %></small></article><% end %>
+    </div>
+    <div class="wd-overview-grid">
+      <section class="wd-card wd-card--wide"><div class="wd-card__heading"><div><h2>Review workload</h2><p>Assignment counts are not available from the current data model.</p></div><span class="wd-status wd-status--muted">Not tracked</span></div><%= render "shared/dashboard_workspaces/empty_state", title: "No workload chart yet", description: "Review progress will be shown when submissions can be assigned to judges and tracked through review states.", icon: "◷" %></section>
+      <section class="wd-card"><h2>Upcoming deadlines</h2><p>Review deadlines are not stored on judge assignments today.</p><%= link_to "View hackathons", "/judge/hackathons", class: "wd-text-link" %></section>
+      <section class="wd-card wd-card--wide"><div class="wd-card__heading"><div><h2>Assigned hackathons</h2><p>Saved judge-to-hackathon associations</p></div><%= link_to "View all", "/judge/hackathons", class: "wd-text-link" %></div><% if @hackathons.any? %><%= render "shared/dashboard_workspaces/records", records: @hackathons, title: "Assigned hackathons", description: "Hackathons associated with your judge account.", empty_title: "No hackathons", empty_description: "No hackathon associations were found.", icon: "⌂" %><% else %><%= render "shared/dashboard_workspaces/empty_state", title: "No assigned hackathons", description: "Hackathon assignments will appear when an organization links them to your judge account.", action_path: "/judge/settings", action_label: "Review account settings", icon: "⌂" %><% end %></section>
+      <section class="wd-card"><h2>Quick actions</h2><div class="wd-action-list"><%= link_to "Assigned submissions", "/judge/submissions" %><%= link_to "Saved evaluations", "/judge/reviews/completed" %><%= link_to "Evaluation history", "/judge/history" %><%= link_to "Set availability", "/judge/availability" %></div></section>
+    </div>
+
+  <% elsif %w[submission_detail review flag].include?(@page_key) && @submission %>
+    <section class="wd-review-header"><div><span class="wd-status"><%= @submission.status.to_s.humanize %></span><h2><%= @submission.title %></h2><p><%= @submission.hackathon&.title || "Hackathon details unavailable" %> · <%= @submission.team&.name || "Team information unavailable" %></p></div><div class="wd-header-actions"><%= link_to "Submission details", "/judge/submissions/#{@submission.id}", class: "wd-button wd-button--secondary" %><%= link_to "Flag concern", "/judge/submissions/#{@submission.id}/flag", class: "wd-button wd-button--secondary" %></div></section>
+    <% if @page_key == "submission_detail" %>
+      <div class="wd-review-grid">
+        <section class="wd-card wd-project-info">
+          <h2>Project information</h2><p><%= @submission.description.presence || "No project description is available." %></p>
+          <% repository = dashboard_external_url(@submission.repository_url) %><% demo = dashboard_external_url(@submission.demo_url) %>
+          <% if repository %><p><%= link_to "Open repository", repository, target: "_blank", rel: "noopener noreferrer", class: "wd-text-link" %></p><% end %>
+          <% if demo %><p><%= link_to "Open live demo", demo, target: "_blank", rel: "noopener noreferrer", class: "wd-text-link" %></p><% end %>
+          <div class="wd-integration-note">Uploaded files, version history, problem statement, team directory, and deadlines are not currently attached to submissions.</div>
+        </section>
+        <section class="wd-card"><h2>Evaluation history</h2><% matching = @evaluations.select { |evaluation| evaluation.submission_id == @submission.id } %><% if matching.any? %><% matching.each do |evaluation| %><article class="wd-evaluation"><p><%= evaluation.created_at&.to_fs(:long) || "Saved evaluation" %></p><p><%= evaluation.feedback.presence || "No written feedback recorded." %></p><% if evaluation.scores.any? %><ul><% evaluation.scores.each do |score| %><li><%= score.criterion %>: <%= score.value %></li><% end %></ul><% end %></article><% end %><% else %><%= render "shared/dashboard_workspaces/empty_state", title: "No evaluations found", description: "This submission is only shown when linked to this judge's evaluation records.", icon: "✓" %><% end %></section>
+      </div>
+    <% elsif @page_key == "review" %>
+      <div class="wd-review-grid">
+        <section class="wd-card wd-project-info"><h2>Project overview</h2><p><%= @submission.description.presence || "No project description is available." %></p><h3>Project links</h3><% repository = dashboard_external_url(@submission.repository_url) %><% demo = dashboard_external_url(@submission.demo_url) %><p><%= repository ? link_to("Repository", repository, target: "_blank", rel: "noopener noreferrer", class: "wd-text-link") : "No valid repository URL provided" %></p><p><%= demo ? link_to("Live demo", demo, target: "_blank", rel: "noopener noreferrer", class: "wd-text-link") : "No valid demo URL provided" %></p><div class="wd-integration-note">Criteria must be configured per hackathon. The criteria below are editable design-preview examples, not universal evaluation rules.</div></section>
+        <section class="wd-card wd-review-form">
+          <div class="wd-card__heading"><div><h2>Evaluation criteria</h2><p>Scores use the hackathon's configured criteria.</p></div></div>
+          <% if @allocation %>
+            <% criteria = EvaluationService.normalized_criteria(@submission.hackathon) %>
+            <%= form_with url: judge_evaluations_path, method: :post do |form| %>
+              <%= hidden_field_tag :allocation_id, @allocation.id %>
+              <% criteria.each do |criterion| %>
+                <% name = criterion["name"].to_s %>
+                <% existing = @evaluation&.scores&.detect { |score| score.criterion == name } %>
+                <label><%= name %> <span><%= criterion["minimum"] || 0 %>–<%= criterion["maximum"] || 100 %></span>
+                  <%= number_field_tag "scores[#{name}]", existing&.value, min: criterion["minimum"] || 0, max: criterion["maximum"] || 100, step: "any", required: criterion["required"] != false %>
+                </label>
+              <% end %>
+              <label>Overall feedback <%= text_area_tag :feedback, @evaluation&.feedback, rows: 4 %></label>
+              <label>Strengths <%= text_area_tag :strengths, @evaluation&.strengths, rows: 3 %></label>
+              <label>Weaknesses <%= text_area_tag :weaknesses, @evaluation&.weaknesses, rows: 3 %></label>
+              <label>Improvement suggestions <%= text_area_tag :improvement_suggestions, @evaluation&.improvement_suggestions, rows: 3 %></label>
+              <label>Recommendation <%= text_field_tag :recommendation, @evaluation&.recommendation %></label>
+              <div class="wd-header-actions">
+                <%= form.submit "Save draft", class: "wd-button wd-button--secondary" %>
+                <%= form.submit "Submit final evaluation", name: :submit, value: "1", class: "wd-button wd-button--primary", data: { turbo_confirm: "Finalize this evaluation? It cannot be silently overwritten." } %>
+              </div>
+            <% end %>
+          <% else %>
+            <p>This submission is not allocated to an approved active judge assignment for your account.</p>
+          <% end %>
+        </section>
+      </div>
+    <% else %>
+      <section class="wd-card"><h2>Report a concern</h2><p>Flagging requires an administrative review workflow. This preview will not send or save a report.</p><form data-controller="workspace-preview" data-action="submit->workspace-preview#submit">
+        <label>Issue category <select required><option value="">Select a category</option><option>Factual inconsistency</option><option>Technical inaccuracy</option><option>Unsupported claims</option><option>Missing evidence</option><option>Broken repository or demo</option><option>Plagiarism concern</option><option>Eligibility concern</option><option>Other</option></select></label>
+        <label>Issue description <textarea required rows="5" placeholder="Describe the concern and relevant evidence"></textarea></label>
+        <div class="wd-form-grid"><label>Severity <select><option>Low</option><option>Moderate</option><option>High</option><option>Critical</option></select></label><label>Recommended action <select><option>Administrative review</option><option>Request clarification</option><option>Verify evidence</option></select></label></div>
+        <p class="wd-form-note" role="status" data-workspace-preview-target="notice">Flagging is a preview only. It does not reject a submission or notify an administrator.</p><button type="submit" class="wd-button wd-button--primary">Preview flag</button>
+      </form></section>
+    <% end %>
+
+  <% elsif %w[profile availability settings].include?(@page_key) %>
+    <div class="wd-overview-grid"><section class="wd-card wd-card--wide"><h2><%= @page.first %></h2>
+      <% judge_record = @judge_assignments.first %><% profile = judge_record&.profile || {} %>
+      <% if @page_key == "profile" %>
+        <%= form_with url: "/judge/profile", method: :patch do |form| %>
+          <label>Full name <input value="<%= current_user.full_name %>" readonly></label>
+          <label>Professional title <%= text_field_tag "judge[professional_title]", profile["professional_title"] %></label>
+          <label>Organization or institution <%= text_field_tag "judge[organization]", profile["organization"] %></label>
+          <label>Biography <%= text_area_tag "judge[biography]", profile["biography"], rows: 4 %></label>
+          <label>Professional experience <%= text_area_tag "judge[professional_experience]", profile["professional_experience"], rows: 3 %></label>
+          <label>Areas of expertise <%= text_field_tag "judge[areas_of_expertise][]", Array(profile["areas_of_expertise"]).join(", ") %></label>
+          <label>Technical skills <%= text_field_tag "judge[technical_skills]", profile["technical_skills"] %></label>
+          <label>Professional website <%= url_field_tag "judge[website]", profile["website"] %></label>
+          <label>LinkedIn <%= url_field_tag "judge[linkedin]", profile["linkedin"] %></label>
+          <label>Portfolio / GitHub <%= url_field_tag "judge[portfolio]", profile["portfolio"] %></label>
+          <%= form.submit "Save profile", class: "wd-button wd-button--primary" %>
+        <% end %>
+      <% elsif @page_key == "availability" %>
+        <%= form_with url: "/judge/availability", method: :patch do |form| %>
+          <label>Availability <%= select_tag "judge[availability]", options_for_select(%w[available busy unavailable], judge_record&.availability) %></label>
+          <label>Maximum preferred review workload <%= number_field_tag "judge[maximum_workload]", profile["maximum_workload"], min: 1 %></label>
+          <label>Preferred categories <%= text_field_tag "judge[preferred_categories][]", Array(profile["preferred_categories"]).join(", ") %></label>
+          <label>Availability notes <%= text_area_tag "judge[availability_notes]", profile["availability_notes"], rows: 3 %></label>
+          <%= form.submit "Save availability", class: "wd-button wd-button--primary" %>
+        <% end %>
+      <% else %>
+        <p>Account preferences are managed through account security.</p>
+      <% end %>
+    </section><aside class="wd-card" id="security"><h2>Account information</h2><p><%= current_user.email %></p><p>Security settings are managed through NEXORA account security.</p><%= link_to "Account security", "/authentication/account/security", class: "wd-text-link" %></aside></div>
+
+  <% elsif @page_key == "help" %>
+    <section class="wd-card"><h2>Fair and constructive reviews</h2><p>Use evidence from the submission, apply the competition's configured criteria consistently, and share actionable feedback. Flag concerns for administrative attention rather than treating a flag as a rejection.</p><p>Review assignment, criteria configuration, notifications, and revision workflows require backend integration before they can be used in production.</p><%= link_to "View evaluation history", "/judge/history", class: "wd-button wd-button--secondary" %></section>
+
+  <% elsif @page_key == "submissions" %>
+    <%= render "shared/dashboard_workspaces/empty_state", title: "Submissions are not assigned yet", description: "The current schema links judges to hackathons and evaluations, but does not model submission assignments or pending review status. No unassigned submissions are presented as your work.", action_path: "/judge/hackathons", action_label: "View my hackathons", icon: "⌕" %>
+
+  <% elsif @page_key == "revisions" %>
+    <%= render "shared/dashboard_workspaces/empty_state", title: "Revision reviews are not available", description: "Submission version history, revision requests, and reassignment-to-same-judge rules need backend implementation.", action_path: "/judge/history", action_label: "View evaluation history", icon: "↻" %>
+
+  <% elsif @page_key == "notifications" %>
+    <%= render "shared/dashboard_workspaces/empty_state", title: "No judge notifications", description: "Judge notification records and delivery preferences are not connected yet.", icon: "◌" %>
+
+  <% elsif @page_key == "statistics" %>
+    <div class="wd-stats"><% @stats.each do |label, value, detail| %><article class="wd-stat"><span class="wd-stat__label"><%= label %></span><strong><%= value %></strong><small><%= detail %></small></article><% end %></div>
+    <div class="wd-overview-grid"><section class="wd-card wd-card--wide"><h2>Evaluation activity</h2><p>Review counts shown here are limited to saved evaluations linked to your judge account.</p><%= render "shared/dashboard_workspaces/records", records: @evaluations, title: "Saved evaluations", description: "Existing evaluation records only.", empty_title: "No evaluation activity", empty_description: "Saved evaluations will appear here when linked to this judge account.", icon: "✓" %></section><section class="wd-card"><h2>Private insights</h2><p>No comparative judge rankings are displayed. Review time and assignment completion require additional tracking fields.</p></section></div>
+
+  <% elsif %w[completed_reviews history].include?(@page_key) %>
+    <section class="wd-filter-bar" data-controller="workspace-filter"><label class="wd-search"><span aria-hidden="true">⌕</span><span class="wd-visually-hidden">Search evaluations</span><input type="search" placeholder="Search evaluation history..." data-workspace-filter-target="query" data-action="input->workspace-filter#apply"></label><span class="wd-count"><%= @evaluations.length %> saved evaluations</span></section>
+    <%= render "shared/dashboard_workspaces/records", records: @evaluations, title: @page.first, description: "Evaluation records linked to your judge account. Scores and feedback are shown only when present.", empty_title: "No completed evaluations", empty_description: "No evaluation records are linked to your judge account yet.", icon: "✓" %>
+
+  <% else %>
+    <%= render "shared/dashboard_workspaces/records", records: @records, title: @page.first, description: @page.second, empty_title: "No assigned hackathons yet", empty_description: "Judge-to-hackathon associations will appear here when they are created.", icon: "⌂" %>
+  <% end %>
+</section>

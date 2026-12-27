@@ -1,0 +1,27 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "#{@submission.title} · version #{@submission.version}", description: "Submitted project snapshot and review status." %>
+  <section class="pd-panel">
+    <p><span class="pd-pill"><%= @submission.status.to_s.titleize %></span> · <%= @submission.submitted_at&.to_fs(:long) || "Not submitted" %></p>
+    <p><strong>Hackathon:</strong> <%= @submission.hackathon.title %></p>
+    <% if @submission.team %><p><strong>Team:</strong> <%= @submission.team.name %></p><% end %>
+    <h2><%= @submission.snapshot["project_title"].presence || @submission.title %></h2>
+    <p><%= @submission.snapshot["description"].presence || @submission.description %></p>
+    <% if @submission.revision_reason.present? %>
+      <div class="pd-info-note"><strong>Revision requested</strong><p><%= @submission.revision_reason %></p><% if @submission.revision_deadline %><p>Due <%= @submission.revision_deadline.to_fs(:long) %></p><% end %></div>
+    <% end %>
+    <dl class="pd-project-links">
+      <% { "Repository" => @submission.repository_url, "Demo" => @submission.demo_url, "Presentation" => @submission.presentation_url }.each do |label, url| %>
+        <% if participant_external_url(url) %><div><dt><%= label %></dt><dd><%= link_to "#{label} ↗", participant_external_url(url), target: "_blank", rel: "noopener noreferrer" %></dd></div><% end %>
+      <% end %>
+    </dl>
+    <% if @file_assets.any? %><h2>Submitted files</h2><ul><% @file_assets.each do |asset| %><li><%= link_to "Download #{asset.format.to_s.upcase.presence || "file"}", media_file_path(asset.id) %></li><% end %></ul><% end %>
+    <div class="pd-form__actions">
+      <% if @submission.project %><%= link_to "Project draft", participant_project_path(@submission.project), class: "pd-button pd-button--secondary" %><% end %>
+      <% if @submission.status == "revision_requested" && @submission.revision_deadline && @submission.revision_deadline >= Time.current %><%= button_to "Resubmit latest project draft", resubmit_participant_submission_path(@submission), method: :post, class: "pd-button pd-button--primary" %><% end %>
+      <% if @can_withdraw %><%= button_to "Withdraw submission", withdraw_participant_submission_path(@submission), method: :post, class: "pd-button pd-button--secondary", form: { data: { turbo_confirm: "Withdraw this submission version?" } } %><% end %>
+    </div>
+  </section>
+  <% if @submission.project %>
+    <section class="pd-panel"><h2>Version history</h2><ol><% @submission.project.submissions.order_by(version: :desc).each do |version| %><li><%= link_to "Version #{version.version} · #{version.status.titleize}", participant_submission_path(version) %> · <%= version.submitted_at&.to_fs(:long) %></li><% end %></ol></section>
+  <% end %>
+</div>

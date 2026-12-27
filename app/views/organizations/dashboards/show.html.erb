@@ -1,0 +1,6 @@
+<main class="container">
+  <h1>Welcome, <%= current_user.full_name %></h1>
+  <p>Your organization account is active. Explore current events while you prepare your next challenge.</p>
+  <p><%= link_to "Browse hackathons", hackathons_path %></p>
+  <p><%= link_to "Manage account security", authentication_account_security_path %></p>
+</main>

@@ -1,0 +1,17 @@
+<% content_for :title, "Accept organization invitation | NEXORA" %>
+<div class="auth-layout">
+  <section class="auth-panel" aria-labelledby="invitation-title">
+    <div class="auth-panel__inner">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "ORGANIZATION INVITATION",
+        title: "Join #{@invitation.organization.name}",
+        description: "This invitation is for #{@invitation.email}. Sign in with that organization account to continue." %>
+
+      <%= form_with url: organization_accept_invitation_path(token: params[:token]), method: :post, class: "auth-form" do %>
+        <button class="auth-button auth-button--primary" type="submit">
+          Accept invitation <span aria-hidden="true">→</span>
+        </button>
+      <% end %>
+    </div>
+  </section>
+</div>

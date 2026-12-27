@@ -1,0 +1,293 @@
+<% content_for :title, "#{@page.first} | NEXORA" %>
+<section class="wd-page">
+  <header class="wd-page-header">
+    <div>
+      <p class="wd-eyebrow"><%= @page.last %></p>
+      <h1><%= @page.first %></h1>
+      <p class="wd-page-description"><%= @page.second %></p>
+      <% if @organizations.empty? %>
+        <p class="wd-inline-note"><span aria-hidden="true">i</span> No organization profile is linked to this account yet. Organization data will appear when one is connected.</p>
+      <% end %>
+    </div>
+    <div class="wd-header-actions">
+      <% if %w[overview hackathons].include?(@page_key) %>
+        <%= link_to "＋ Create hackathon", "/organization/hackathons/new", class: "wd-button wd-button--primary" %>
+      <% elsif @page_key == "hackathon_detail" && @hackathon %>
+        <%= link_to "Edit event", "/organization/hackathons/#{@hackathon.id}/edit", class: "wd-button wd-button--primary" %>
+      <% elsif @page_key == "hackathon_edit" && @hackathon %>
+        <%= link_to "Back to event", "/organization/hackathons/#{@hackathon.id}", class: "wd-button wd-button--secondary" %>
+      <% elsif @page_key == "registration_detail" && @registration %>
+        <section class="wd-review-header"><div><span class="wd-status"><%= @registration.status.to_s.humanize %></span><h2><%= @registration.user&.full_name || "Participant unavailable" %></h2><p><%= @registration.hackathon&.title || "Hackathon information unavailable" %> · <%= @registration.participation_type.to_s.humanize %></p></div><% if @registration.is_demo? %><span class="wd-status">Demo data</span><% end %></section>
+        <div class="wd-review-grid">
+          <section class="wd-card wd-project-info">
+            <h2>Participant registration</h2>
+            <dl class="wd-definition-list">
+              <dt>Email</dt><dd><%= @registration.user&.email || "Unavailable" %></dd>
+              <dt>Team</dt><dd><%= @registration.team&.name || "Individual" %></dd>
+              <dt>Registered</dt><dd><%= @registration.created_at&.to_fs(:long) || "Not available" %></dd>
+              <dt>Terms accepted</dt><dd><%= @registration.terms_accepted_at&.to_fs(:long) || "Not recorded" %></dd>
+              <dt>Eligibility confirmed</dt><dd><%= @registration.eligibility_confirmed_at&.to_fs(:long) || "Not required" %></dd>
+            </dl>
+            <% if @registration.answers.present? %><h3>Registration answers</h3><dl class="wd-definition-list"><% @registration.answers.each do |question, answer| %><dt><%= question %></dt><dd><%= answer %></dd><% end %></dl><% end %>
+            <% if @registration_documents.any? %><h3>Registration documents</h3><ul><% @registration_documents.each do |asset| %><li><%= link_to "Download #{asset.format.to_s.upcase.presence || "document"}", media_file_path(asset.id), class: "wd-text-link" %></li><% end %></ul><% end %>
+          </section>
+          <section class="wd-card">
+            <h2>Team members</h2>
+            <% if @registration.team %>
+              <p><strong><%= @registration.team.name %></strong></p>
+              <% members = TeamMember.where(team_id: @registration.team_id, status: "active").to_a %>
+              <% if members.any? %><div class="wd-record-list"><% members.each do |membership| %><article><strong><%= membership.user&.full_name || "Participant unavailable" %></strong><span><%= membership.role.to_s.humanize %></span></article><% end %></div><% end %>
+            <% else %><p>Individual registration.</p><% end %>
+          </section>
+        </div>
+
+      <% elsif @page_key == "submission_detail" && @submission %>
+        <%= link_to "Back to submissions", "/organization/submissions", class: "wd-button wd-button--secondary" %>
+      <% elsif @page_key == "judges" %>
+        <%= link_to "＋ Invite judge", "#judge-invite", class: "wd-button wd-button--primary" %>
+      <% elsif @page_key == "announcements" %>
+        <%= link_to "＋ Draft announcement", "#announcement-preview", class: "wd-button wd-button--primary" %>
+      <% end %>
+    </div>
+  </header>
+
+  <% if @page_key == "overview" %>
+    <div class="wd-stats">
+      <% @stats.each_with_index do |(label, value, detail), index| %>
+        <article class="wd-stat wd-stat--<%= index %>">
+          <span class="wd-stat__label"><%= label %></span>
+          <strong><%= value %></strong>
+          <small><%= detail %></small>
+        </article>
+      <% end %>
+    </div>
+    <div class="wd-overview-grid">
+      <section class="wd-card wd-card--wide">
+        <div class="wd-card__heading"><div><h2>Competition health</h2><p>Signals based on saved organization records</p></div><span class="wd-status wd-status--info">Live records only</span></div>
+        <div class="wd-health-list">
+          <div><span class="wd-health-icon">01</span><span><strong>Event activity</strong><small><%= @hackathons.length %> hackathons associated with this organization</small></span><span class="wd-status"><%= @hackathons.empty? ? "No records" : "Available" %></span></div>
+          <div><span class="wd-health-icon">02</span><span><strong>Submissions</strong><small><%= @submissions.length %> project records; review assignments are not yet modeled</small></span><span class="wd-status wd-status--warning">Partial</span></div>
+          <div><span class="wd-health-icon">03</span><span><strong>Registration activity</strong><small><%= @registrations.length %> registrations across this organization's hackathons</small></span><span class="wd-status"><%= @registrations.empty? ? "No registrations" : "Available" %></span></div>
+          <div><span class="wd-health-icon">04</span><span><strong>Results publication</strong><small>Result approval and publication workflows are not connected</small></span><span class="wd-status wd-status--muted">Not tracked</span></div>
+        </div>
+      </section>
+      <section class="wd-card">
+        <div class="wd-card__heading"><div><h2>Hackathon status</h2><p>Current saved event statuses</p></div></div>
+        <% if @hackathons.any? %>
+          <% @hackathons.map { |event| event.status.presence || "unspecified" }.tally.each do |status, count| %>
+            <div class="wd-bar-row"><span><%= status.humanize %></span><div class="wd-bar"><i style="width:<%= (@hackathons.length.zero? ? 0 : count.to_f / @hackathons.length * 100).round %>%"></i></div><strong><%= count %></strong></div>
+          <% end %>
+        <% else %>
+          <%= render "shared/dashboard_workspaces/empty_state", title: "No events to chart", description: "Status visualizations appear after organization-owned hackathons exist.", icon: "↗" %>
+        <% end %>
+      </section>
+      <section class="wd-card wd-card--wide">
+        <div class="wd-card__heading"><div><h2>Recent hackathons</h2><p>Most recently created events associated with this organization</p></div><%= link_to "View all", "/organization/hackathons", class: "wd-text-link" %></div>
+        <% if @hackathons.any? %>
+          <div class="wd-mini-grid">
+            <% @hackathons.first(3).each do |event| %>
+              <article class="wd-event-card">
+                <div class="wd-event-card__cover"><span><%= event.title.to_s.first&.upcase || "N" %></span></div>
+                <div class="wd-event-card__body"><span class="wd-status"><%= event.status.to_s.humanize %></span><h3><%= event.title %></h3><p><%= event.mode.presence&.humanize || "Format not set" %><% if event.starts_at %> · Starts <%= event.starts_at.to_date.to_fs(:long) %><% end %></p><%= link_to "Open event", "/organization/hackathons/#{event.id}", class: "wd-text-link" %></div>
+              </article>
+            <% end %>
+          </div>
+        <% else %>
+          <%= render "shared/dashboard_workspaces/empty_state", title: "Your command center is ready", description: "Create or connect an organization-owned hackathon to see competition activity here.", action_path: "/organization/hackathons/new", action_label: "Create a hackathon", icon: "✦" %>
+        <% end %>
+      </section>
+      <section class="wd-card">
+        <div class="wd-card__heading"><div><h2>Quick actions</h2><p>Jump into workspace tools</p></div></div>
+        <div class="wd-action-list">
+          <%= link_to "Create hackathon", "/organization/hackathons/new" %>
+          <%= link_to "View registrations", "/organization/registrations" %>
+          <%= link_to "Review submissions", "/organization/submissions" %>
+          <%= link_to "Manage judges", "/organization/judges" %>
+          <%= link_to "View announcements", "/organization/announcements" %>
+        </div>
+      </section>
+      <section class="wd-card wd-card--wide">
+        <div class="wd-card__heading"><div><h2>Recent activity</h2><p>Latest saved events and announcements for your organization.</p></div></div>
+        <% if @recent_activities.any? %><div class="wd-record-list"><% @recent_activities.each do |activity| %><article><strong><%= link_to activity[:title], activity[:path] %></strong><p><%= activity[:kind] %> · <%= activity[:created_at]&.to_fs(:long) || "Recently saved" %></p></article><% end %></div><% else %><%= render "shared/dashboard_workspaces/empty_state", title: "No recent activity", description: "New event drafts, moderation decisions, and announcements will appear here.", icon: "◷" %><% end %>
+      </section>
+    </div>
+
+  <% elsif @page_key == "hackathon_new" %>
+    <%= render "wizard", hackathon: @hackathon, organization: @organizations.first %>
+
+  <% elsif @page_key == "hackathon_edit" && @hackathon %>
+    <%= render "wizard", hackathon: @hackathon, organization: @organizations.first %>
+    <% if %w[draft rejected changes_requested].include?(@hackathon.status) %><%= button_to "Delete draft", organization_hackathon_path(@hackathon), method: :delete, class: "wd-button wd-button--secondary", form: { data: { turbo_confirm: "Delete this unpublished hackathon draft?" } } %><% end %>
+
+  <% elsif @page_key == "hackathon_detail" && @hackathon %>
+    <section class="wd-card wd-event-banner"><div><span class="wd-status"><%= @hackathon.status.to_s.humanize %></span><h2><%= @hackathon.title %></h2><p><%= @hackathon.mode.presence&.humanize || "Event format not set" %><% if @hackathon.starts_at %> · Starts <%= @hackathon.starts_at.to_date.to_fs(:long) %><% end %></p></div><%= link_to "Public page preview", preview_organization_hackathon_path(@hackathon.id), class: "wd-button wd-button--secondary" %><% if @hackathon.status == "published" && @organization&.can_manage?(current_user) %><%= button_to "Cancel hackathon", cancel_organization_hackathon_path(@hackathon.id), method: :post, class: "wd-button wd-button--secondary", form: { data: { turbo_confirm: "Cancel this published hackathon?" } } %><% end %></section>
+    <nav class="wd-tabs" aria-label="Hackathon management sections">
+      <% ["Overview", "Details", "Registrations", "Participants", "Teams", "Submissions", "Judges", "Judging", "Announcements", "Analytics", "Settings"].each do |tab| %><a href="#event-<%= tab.parameterize %>"><%= tab %></a><% end %>
+    </nav>
+    <section class="wd-stats wd-stats--compact">
+      <article class="wd-stat"><span class="wd-stat__label">Registrations</span><strong><%= @registrations.count { |registration| registration.hackathon_id == @hackathon.id } %></strong><small>Saved participant registrations</small></article>
+      <article class="wd-stat"><span class="wd-stat__label">Teams</span><strong><%= @teams.count { |team| team.hackathon_id == @hackathon.id } %></strong><small>Saved teams</small></article>
+      <article class="wd-stat"><span class="wd-stat__label">Submissions</span><strong><%= @submissions.count { |submission| submission.hackathon_id == @hackathon.id } %></strong><small>Saved submissions</small></article>
+      <article class="wd-stat"><span class="wd-stat__label">Judges</span><strong><%= @judges.count { |judge| judge.hackathon_id == @hackathon.id } %></strong><small>Saved assignments</small></article>
+    </section>
+    <div class="wd-overview-grid">
+      <% ["Overview", "Details", "Registrations", "Participants", "Teams", "Submissions", "Judges", "Judging", "Announcements", "Analytics", "Settings"].each do |tab| %>
+        <section class="wd-card" id="event-<%= tab.parameterize %>"><h2><%= tab %></h2><% if tab == "Details" %><p><%= @hackathon.description.presence || "No event description is saved." %></p><p>Start: <%= @hackathon.starts_at&.to_fs(:long) || "Not set" %></p><p>End: <%= @hackathon.ends_at&.to_fs(:long) || "Not set" %></p><% else %><p><%= tab == "Overview" ? "Use this event summary to monitor saved competition records." : "#{tab} workflows are not yet connected for this event." %></p><% end %></section>
+      <% end %>
+    </div>
+
+  <% elsif @page_key == "submission_detail" && @submission %>
+    <section class="wd-review-header"><div><span class="wd-status"><%= @submission.status.to_s.humanize %></span><h2><%= @submission.title %></h2><p><%= @submission.hackathon&.title || "Hackathon information unavailable" %> · <%= @submission.team&.name || "Team information unavailable" %></p></div></section>
+    <div class="wd-review-grid">
+      <section class="wd-card wd-project-info">
+        <h2>Project overview</h2><p><%= @submission.description.presence || "No project description is available." %></p>
+        <% repository = dashboard_external_url(@submission.repository_url) %>
+        <% demo = dashboard_external_url(@submission.demo_url) %>
+        <p><%= repository ? link_to("Open repository", repository, target: "_blank", rel: "noopener noreferrer", class: "wd-text-link") : "No valid repository URL is available." %></p>
+        <p><%= demo ? link_to("Open demo", demo, target: "_blank", rel: "noopener noreferrer", class: "wd-text-link") : "No valid demo URL is available." %></p>
+        <% if @submission.file_media_ids.any? %>
+          <h3>Submitted files</h3>
+          <ul><% MediaAsset.where(:id.in => @submission.file_media_ids).each do |asset| %><li><%= link_to "Download #{asset.format.to_s.upcase.presence || "file"}", media_file_path(asset.id), class: "wd-text-link" %></li><% end %></ul>
+        <% end %>
+        <h3>Submission version</h3><p>Version <%= @submission.version %> · <%= @submission.submitted_at&.to_fs(:long) || "Not submitted" %></p>
+        <% if @submission.project %>
+          <p>Submitted from project: <strong><%= @submission.snapshot["project_title"].presence || @submission.project.title %></strong></p>
+          <h3>Revision history</h3>
+          <ol><% @submission.project.submissions.order_by(version: :desc).each do |version| %><li><%= link_to "Version #{version.version} · #{version.status.humanize}", organization_submission_path(version.id) %></li><% end %></ol>
+        <% end %>
+        <% if @organization&.can_manage?(current_user) && %w[submitted resubmitted under_review accepted_for_evaluation].include?(@submission.status) %>
+          <%= form_with scope: :revision, url: organization_request_submission_revision_path(@submission.id), class: "wd-form" do |form| %>
+            <h3>Request a revision</h3>
+            <%= form.label :reason, "Requested changes" %><%= form.text_area :reason, required: true, maxlength: 2_000, rows: 4 %>
+            <%= form.label :deadline, "Revision deadline" %><%= form.datetime_local_field :deadline, required: true %>
+            <%= form.submit "Send revision request", class: "wd-button wd-button--primary" %>
+          <% end %>
+        <% end %>
+      </section>
+      <section class="wd-card">
+        <h2>Evaluation records</h2>
+        <% evaluations = @evaluations.select { |evaluation| evaluation.submission_id == @submission.id } %>
+        <% if evaluations.any? %>
+          <% evaluations.each do |evaluation| %>
+            <article class="wd-evaluation">
+              <p><%= evaluation.created_at&.to_fs(:long) || "Saved evaluation" %></p>
+              <p><%= evaluation.feedback.presence || "No written feedback recorded." %></p>
+              <% if evaluation.scores.any? %><ul><% evaluation.scores.each do |score| %><li><%= score.criterion %>: <%= score.value %></li><% end %></ul><% end %>
+            </article>
+          <% end %>
+        <% else %>
+          <%= render "shared/dashboard_workspaces/empty_state", title: "No evaluation records", description: "Evaluations will appear here after they are linked to this submission.", icon: "✓" %>
+        <% end %>
+      </section>
+    </div>
+
+  <% elsif @page_key == "analytics" %>
+    <div class="wd-stats"><% @stats.each do |label, value, detail| %><article class="wd-stat"><span class="wd-stat__label"><%= label %></span><strong><%= value %></strong><small><%= detail %></small></article><% end %></div>
+    <div class="wd-overview-grid"><section class="wd-card wd-card--wide"><h2>Competition activity</h2><p>Registration totals are based on saved records. Historical engagement and completion trends are not tracked.</p><%= render "shared/dashboard_workspaces/empty_state", title: "No historical analytics yet", description: "Engagement and trend charts require event tracking beyond current registration records.", icon: "↗" %></section><section class="wd-card"><h2>Available dataset</h2><p><%= @hackathons.length %> organization-owned hackathons · <%= @registrations.length %> registrations · <%= @submissions.length %> submissions</p><%= link_to "View hackathons", "/organization/hackathons", class: "wd-text-link" %></section></div>
+
+  <% elsif @page_key == "notifications" %>
+    <% if @notifications.any? %>
+      <section class="wd-card"><h2>Your notifications</h2><div class="wd-record-list">
+        <% @notifications.each do |notification| %>
+          <article><strong><%= notification.title %></strong><p><%= notification.body %></p><small><%= notification.created_at&.to_fs(:long) %> · <%= notification.read? ? "Read" : "Unread" %></small><% if notification.action_url.present? %><p><%= link_to "Open", notification.action_url, class: "wd-text-link" %></p><% end %></article>
+        <% end %>
+      </div></section>
+    <% else %>
+      <%= render "shared/dashboard_workspaces/empty_state", title: "No notifications yet", description: "Approval and event updates will appear here.", icon: "◌" %>
+    <% end %>
+
+  <% elsif %w[profile team_members verification settings security help].include?(@page_key) %>
+    <div class="wd-overview-grid"><section class="wd-card wd-card--wide">
+      <% if @page_key == "verification" %>
+        <div class="wd-status wd-status--warning">Verification status: not available</div><h2>Organization verification</h2><p>Verification records and document submission are not implemented. No verification claim is made for this account.</p>
+      <% elsif @page_key == "profile" %>
+        <h2>Organization profile</h2>
+        <% if @organization.status == "pending" %><p class="wd-inline-note">This profile is pending administrative verification. You can save drafts while review is in progress.</p><% end %>
+        <%= form_with scope: :organization, model: @organization, url: "/organization/profile", method: :patch do |form| %>
+          <label>Organization name <%= form.text_field :name, required: true, maxlength: 120 %></label>
+          <label>Introduction <%= form.text_area :description, rows: 4, maxlength: 5000 %></label>
+          <label>Website <%= form.url_field :website_url, placeholder: "https://" %></label>
+          <%= render "shared/media_upload", purpose: "organization_logo", input_id: "organization-logo-upload", field_name: "organization[logo_media_id]", media_id: @organization.logo_media_id, image_url: @organization.logo_url, label: "Organization logo" %>
+          <div class="wd-form-grid"><label>City <%= form.text_field :city %></label><label>Country <%= form.text_field :country %></label></div>
+          <%= form.submit "Save profile", class: "wd-button wd-button--primary" %>
+        <% end %>
+      <% elsif @page_key == "team_members" %>
+        <h2>Organization members</h2>
+        <% if @members.any? %><div class="wd-record-list"><% @members.each do |member| %><% membership = @memberships.find { |record| record.user_id == member.id } %><article><strong><%= member.full_name %></strong><p><%= member.email %></p><small><%= membership&.role&.humanize || "Owner" %></small>
+          <% if membership && @organization.owner_id == current_user.id %><%= form_with scope: :membership, url: organization_member_path(membership), method: :patch do |form| %><%= form.select :role, [["Event manager", "manager"], ["Event editor", "editor"], ["Read only", "viewer"]], selected: membership.role %><%= form.submit "Update role", class: "wd-button wd-button--secondary" %><% end %><% end %>
+          <% if membership && @organization.can_manage?(current_user) %><%= button_to "Remove member", organization_member_path(membership), method: :delete, class: "wd-button wd-button--secondary", form: { data: { turbo_confirm: "Remove this member from the organization?" } } %><% end %>
+        </article><% end %></div><% else %><p>No members have joined this organization yet.</p><% end %>
+        <h3>Invite a member</h3>
+        <% if @organizations.any? && @organization&.can_manage?(current_user) %><%= form_with scope: :invitation, url: organization_invitations_path do |form| %>
+          <div class="wd-form-grid"><label>Email <%= form.email_field :email, required: true, placeholder: "name@example.com" %></label><label>Role <%= form.select :role, [["Event manager", "manager"], ["Event editor", "editor"], ["Read only", "viewer"]] %></label></div>
+          <%= form.submit "Send invitation", class: "wd-button wd-button--primary" %>
+        <% end %><% else %><p>Save your organization profile before inviting members.</p><%= link_to "Create organization profile", "/organization/profile", class: "wd-button wd-button--secondary" %><% end %>
+        <% if @invitations.any? %><h3>Recent invitations</h3><div class="wd-record-list"><% @invitations.each do |invitation| %><article><strong><%= invitation.email %></strong><p><%= invitation.role.humanize %> · <%= invitation.accepted_at ? "Accepted" : invitation.revoked_at ? "Revoked" : invitation.expires_at&.past? ? "Expired" : "Pending" %></p><% unless invitation.accepted_at || invitation.revoked_at %><%= button_to "Revoke", organization_invitation_path(invitation), method: :delete, class: "wd-button wd-button--secondary" %><% end %></article><% end %></div><% end %>
+      <% elsif @page_key == "security" %>
+        <h2>Account security</h2><p>Review your active sessions and password security in the shared account security page.</p><%= link_to "Open account security", "/authentication/account/security", class: "wd-button wd-button--secondary" %>
+      <% elsif @page_key == "help" %>
+        <h2>Workspace guidance</h2><p>Organization workspace features currently display records supported by the existing data model. Event creation, registrations, assignments, and result publishing require backend integration.</p><%= link_to "View hackathons", "/organization/hackathons", class: "wd-button wd-button--secondary" %>
+      <% elsif @page_key == "settings" %>
+        <% settings = @organization&.settings || {} %><h2>Organization settings</h2>
+        <% if @organization %><%= form_with scope: :settings, url: "/organization/settings", method: :patch do |form| %>
+          <label class="wd-check-row"><%= form.check_box :email_status_updates, { checked: settings["email_status_updates"] }, "1", "0" %> Email me when a hackathon changes status</label>
+          <label class="wd-check-row"><%= form.check_box :public_profile, { checked: settings["public_profile"] }, "1", "0" %> Show the organization profile publicly</label>
+          <label>Default event visibility <%= form.select :default_event_visibility, [["Private until published", "private"], ["Public after approval", "public"]], selected: settings["default_event_visibility"] || "private" %></label>
+          <%= form.submit "Save settings", class: "wd-button wd-button--primary" %>
+        <% end %><% else %><p>Create your organization profile before changing workspace settings.</p><% end %>
+      <% else %>
+        <h2><%= @page.first %></h2><p>This form is an interface preview. Changes are not saved because this setting has no persistence endpoint yet.</p>
+        <form data-controller="workspace-preview" data-action="submit->workspace-preview#submit">
+          <button class="wd-button wd-button--secondary" type="submit">Preview changes</button><p class="wd-form-note" role="status" data-workspace-preview-target="notice">Preview only · Nothing will be saved.</p>
+        </form>
+      <% end %>
+    </section><aside class="wd-card"><h2>Integration status</h2><p>Organization profiles, memberships, invitations, workspace preferences, and notifications are saved. Verification document review is not available yet.</p></aside></div>
+
+  <% else %>
+    <% if @page_key == "hackathons" %><p class="wd-integration-note">Search, status filtering, and sorting use saved organization-owned event data.</p><% end %>
+    <% if @page_key == "judges" %>
+      <section class="wd-card" id="judge-invite"><h2>Invite a judge</h2><p>Invitation sending and assignment persistence are not connected. This form is a local preview only.</p><form data-controller="workspace-preview" data-action="submit->workspace-preview#submit">
+        <div class="wd-form-grid"><label>Judge name <input required placeholder="Full name"></label><label>Email <input type="email" required placeholder="judge@example.com"></label></div>
+        <div class="wd-form-grid"><label>Professional title <input placeholder="e.g. Product designer"></label><label>Expertise <input placeholder="e.g. accessibility, AI"></label></div>
+        <label>Hackathon <select><option value="">Choose a hackathon</option><% @hackathons.each do |event| %><option value="<%= event.id %>"><%= event.title %></option><% end %></select></label>
+        <label>Invitation message <textarea rows="3"></textarea></label><button type="submit" class="wd-button wd-button--secondary">Preview invitation</button>
+        <p class="wd-form-note" role="status" data-workspace-preview-target="notice">Preview only · No invitation will be sent.</p>
+      </form></section>
+    <% elsif @page_key == "announcements" %>
+      <section class="wd-card" id="announcement-preview"><h2>Draft an announcement</h2><p>Save updates for your organization or publish them alongside an event.</p>
+        <%= form_with scope: :announcement, url: organization_announcements_path do |form| %>
+          <label>Title <%= form.text_field :title, required: true, maxlength: 120 %></label>
+          <label>Message <%= form.text_area :body, required: true, rows: 4, maxlength: 10000 %></label>
+          <div class="wd-form-grid"><label>Related hackathon <%= form.select :hackathon_id, options_from_collection_for_select(@hackathons, :id, :title), include_blank: "Organization update" %></label><label>Visibility <%= form.select :visibility, [["Public", "public"], ["Participants", "participants"], ["Judges", "judges"]] %></label></div>
+          <label class="wd-check-row"><%= form.check_box :publish, {}, "1", "0" %> Publish now</label>
+          <%= form.submit "Save announcement", class: "wd-button wd-button--primary" %>
+        <% end %>
+      </section>
+      <section class="wd-card"><h2>Saved announcements</h2>
+        <% if @announcements.any? %><div class="wd-record-list"><% @announcements.each do |announcement| %><article>
+          <%= form_with scope: :announcement, url: organization_announcement_path(announcement), method: :patch do |form| %>
+            <label>Title <%= form.text_field :title, value: announcement.title, required: true, maxlength: 120 %></label>
+            <label>Message <%= form.text_area :body, value: announcement.body, rows: 3, required: true %></label>
+            <% unless announcement.published_at %><label class="wd-check-row"><%= form.check_box :publish, {}, "1", "0" %> Publish now</label><% end %>
+            <%= form.submit "Save changes", class: "wd-button wd-button--secondary" %>
+          <% end %>
+          <small><%= announcement.published_at ? "Published #{announcement.published_at.to_fs(:long)}" : "Draft" %></small>
+          <%= button_to "Delete announcement", organization_announcement_path(announcement), method: :delete, class: "wd-button wd-button--secondary", form: { data: { turbo_confirm: "Delete this announcement?" } } %>
+        </article><% end %></div><% else %><%= render "shared/dashboard_workspaces/empty_state", title: "No announcements yet", description: "Draft or publish the first update for your community.", icon: "✉" %><% end %>
+      </section>
+    <% end %>
+    <% if @page_key == "registrations" %>
+      <p><%= link_to "Export registrations (CSV)", organization_export_registrations_path(format: :csv), class: "wd-button wd-button--secondary" %></p>
+      <%= render "shared/dashboard_workspaces/records", records: @records, title: @page.first, description: "Registrations for hackathons owned by your organization.", empty_title: "No registrations yet", empty_description: "Participant registrations will appear here when they join one of your events.", icon: "◎" %>
+    <% elsif @page_key == "submissions" %>
+      <p><%= link_to "Export submissions (CSV)", organization_export_submissions_path(format: :csv), class: "wd-button wd-button--secondary" %></p>
+      <%= render "shared/dashboard_workspaces/records", records: @records, title: @page.first, description: @page.second, empty_title: "No submissions yet", empty_description: "Submitted projects will appear here when participants submit before the deadline.", icon: "◌" %>
+    <% elsif @page_key == "results" %>
+      <%= render "shared/dashboard_workspaces/empty_state", title: "Results remain unpublished", description: "There is no results approval or publication workflow yet. Evaluation records are not presented as rankings.", icon: "◇" %>
+    <% elsif @page_key == "invitations" %>
+      <%= render "shared/dashboard_workspaces/records", records: @invitations, title: @page.first, description: "Organization invitations are scoped to your authorized organizations.", empty_title: "No invitations", empty_description: "Invitations sent to organization members appear here.", icon: "✉" %>
+    <% else %>
+      <%= render "shared/dashboard_workspaces/records", records: @records, title: @page.first, description: @page.second, empty_title: "No #{@page.first.downcase} yet", empty_description: "No saved records are available for this organization workspace.", icon: "◌" %>
+    <% end %>
+  <% end %>
+</section>

@@ -1,1 +1,14 @@
-<%# Intentionally blank placeholder; page content is outside the current scope. %>
+<% content_for :title, "#{@announcement.title} | NEXORA" %>
+<main class="public-directory public-announcement">
+  <p class="public-directory__eyebrow"><%= link_to "Announcements", announcements_path %></p>
+  <article>
+    <header class="public-directory__header">
+      <p><%= @announcement.published_at.to_date.to_fs(:long) %></p>
+      <h1><%= @announcement.title %></h1>
+      <% if @announcement.hackathon %>
+        <p>For <%= link_to @announcement.hackathon.title, hackathon_path(@announcement.hackathon.slug) %></p>
+      <% end %>
+    </header>
+    <div class="public-announcement__body"><%= simple_format(@announcement.body) %></div>
+  </article>
+</main>

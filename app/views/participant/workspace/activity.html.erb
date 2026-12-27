@@ -1,0 +1,14 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Your journey, in order.", description: "Recent account, team, and project activity recorded for your participant account." %>
+  <div class="pd-panel">
+    <% if @activities.empty? %>
+      <%= render "participant/shared/empty_state", title: "No activity recorded yet", description: "Hackathon registrations and learning progress are not recorded by the current backend. This feed only displays account, team, and project records that exist.", icon: "◷" %>
+    <% else %>
+      <ol class="pd-activity-list pd-activity-list--timeline">
+        <% @activities.each do |record| %>
+          <%= render "participant/shared/activity_item", record: record, title: activity_title(record), tone: activity_tone(record) %>
+        <% end %>
+      </ol>
+    <% end %>
+  </div>
+</div>

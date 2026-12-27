@@ -1,0 +1,43 @@
+<header class="admin-topbar">
+  <div class="admin-topbar__leading">
+    <button class="admin-icon-button admin-menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="admin-sidebar" aria-expanded="false" data-action="admin-navigation#toggle"><span aria-hidden="true">☰</span></button>
+    <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+      <%= link_to "Admin", admin_dashboard_path %><span aria-hidden="true">/</span><strong><%= @page_title || "Platform Overview" %></strong>
+    </nav>
+  </div>
+  <label class="admin-global-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search admin navigation</span><input type="search" placeholder="Search workspace pages..." data-admin-navigation-target="search" data-action="input->admin-navigation#filter"></label>
+  <div class="admin-topbar__actions">
+    <details class="admin-popover">
+      <summary class="admin-icon-button" aria-label="Quick actions">+</summary>
+      <div class="admin-popover__panel admin-popover__panel--right">
+        <strong>Quick actions</strong>
+        <%= link_to "Review announcements", "/admin/communications/announcements" %>
+        <%= link_to "Review organization", "/admin/organizations" %>
+        <%= link_to "Review judge accounts", "/admin/judges" %>
+        <%= link_to "Review hackathons", "/admin/hackathons" %>
+        <%= link_to "Manage users", admin_users_path %>
+        <%= link_to "Open audit logs", "/admin/audit-logs" %>
+      </div>
+    </details>
+    <details class="admin-popover">
+      <summary class="admin-icon-button admin-notification-button" aria-label="Notifications, <%= @admin_notification_count %> unread"><span aria-hidden="true">♧</span><% if @admin_notification_count.positive? %><i><%= @admin_notification_count %></i><% end %></summary>
+      <div class="admin-popover__panel admin-popover__panel--right">
+        <strong>Account notifications</strong>
+        <% if @admin_notifications.any? %>
+          <% @admin_notifications.each do |notification| %><div class="admin-notification-item"><b><%= notification.title %></b><p><%= notification.body %></p><small><%= admin_date(notification.created_at, format: "%b %-d, %H:%M") %></small></div><% end %>
+        <% else %>
+          <p class="admin-muted">No notifications are available for this account.</p>
+        <% end %>
+        <%= link_to "Notification center", "/admin/communications/notifications" %>
+      </div>
+    </details>
+    <details class="admin-popover admin-account-popover">
+      <summary class="admin-profile-trigger"><span class="admin-avatar"><%= admin_initials(current_user.full_name, current_user.email) %></span><span class="admin-profile-trigger__identity"><strong><%= current_user.full_name.presence || "Administrator" %></strong><small>Administrator</small></span><span aria-hidden="true">⌄</span></summary>
+      <div class="admin-popover__panel admin-popover__panel--right">
+        <%= link_to "My profile", "/admin/settings/profile" %>
+        <%= link_to "Account security", authentication_account_security_path %>
+        <%= button_to "Sign out", authentication_sign_out_path, method: :delete, class: "admin-signout" %>
+      </div>
+    </details>
+  </div>
+</header>

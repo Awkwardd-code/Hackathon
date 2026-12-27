@@ -1,0 +1,67 @@
+<section class="wd-card wd-record-list" data-controller="workspace-filter">
+  <div class="wd-card__heading">
+    <div><h2><%= title %></h2><p><%= description %></p></div>
+    <% if records.any? %><span class="wd-count"><%= records.length %> records</span><% end %>
+  </div>
+  <% if records.any? %>
+    <label class="wd-search">
+      <span class="wd-visually-hidden">Search <%= title.downcase %></span>
+      <span aria-hidden="true">⌕</span>
+      <input type="search" placeholder="Search <%= title.downcase %>..." data-workspace-filter-target="query" data-action="input->workspace-filter#apply">
+    </label>
+    <% if records.any? { |record| record.respond_to?(:status) && record.status.present? } %>
+      <label class="wd-select-label">Status <select data-workspace-filter-target="status" data-action="change->workspace-filter#apply"><option value="">All statuses</option><% records.map { |record| record.respond_to?(:status) ? record.status.to_s : nil }.compact.uniq.sort.each do |status| %><option value="<%= status %>"><%= status.humanize %></option><% end %></select></label>
+    <% end %>
+    <label class="wd-select-label">Sort <select data-workspace-filter-target="sort" data-action="change->workspace-filter#apply"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name">Name</option></select></label>
+    <div class="wd-records">
+      <% records.each do |record| %>
+        <% record_title = record.respond_to?(:title) ? record.title : (record.respond_to?(:name) ? record.name : nil) %>
+        <% record_title ||= record.respond_to?(:submission) ? record.submission&.title : nil %>
+        <% record_title ||= record.respond_to?(:user) ? record.user&.full_name : nil %>
+        <% record_title ||= "Untitled record" %>
+        <% record_status = record.respond_to?(:status) ? record.status.to_s : nil %>
+        <% search_terms = [record_title, record_status, record.class.name] %>
+        <% search_terms << record.team&.name if record.respond_to?(:team) %>
+        <% search_terms << record.hackathon&.title if record.respond_to?(:hackathon) %>
+        <% search_terms << record.submission&.title if record.respond_to?(:submission) %>
+        <% detail_path = if record.is_a?(Hackathon) && @workspace_kind == "organization"
+                           "/organization/hackathons/#{record.id}"
+                         elsif record.is_a?(Submission) && @workspace_kind == "judge"
+                           "/judge/submissions/#{record.id}"
+                         elsif record.is_a?(Evaluation) && @workspace_kind == "judge" && record.submission
+                           "/judge/submissions/#{record.submission.id}"
+                         elsif record.is_a?(Submission) && @workspace_kind == "organization"
+                           "/organization/submissions/#{record.id}"
+                         elsif record.is_a?(Registration) && @workspace_kind == "organization"
+                           "/organization/registrations/#{record.id}"
+                         end %>
+        <article class="wd-record" data-workspace-filter-target="item" data-search="<%= search_terms.compact.join(" ").downcase %>" data-status="<%= record_status %>" data-created-at="<%= record.created_at&.to_i if record.respond_to?(:created_at) %>" data-title="<%= record_title.downcase %>">
+          <span class="wd-record__icon" aria-hidden="true"><%= record_title.first&.upcase || "•" %></span>
+          <div class="wd-record__body">
+            <h3><%= record_title %></h3>
+            <p>
+              <% if record.respond_to?(:hackathon) && record.hackathon %><%= record.hackathon.title %><% end %>
+              <% if record.respond_to?(:team) && record.team %><%= " · #{record.team.name}" %><% end %>
+              <% if record.respond_to?(:specialization) && record.specialization.present? %><%= record.specialization %><% end %>
+              <% if record.respond_to?(:mode) && record.mode.present? %><%= record.mode.humanize %><% end %>
+              <% if record.respond_to?(:starts_at) && record.starts_at %><%= " · Starts #{record.starts_at.to_date.to_fs(:long)}" %><% end %>
+              <% if record.respond_to?(:published_at) && record.published_at %><%= record.published_at.to_fs(:long) %><% end %>
+              <% if record.respond_to?(:created_at) && record.created_at %><%= record.created_at.to_fs(:long) %><% end %>
+              <% if record.respond_to?(:feedback) && record.feedback.present? %><%= truncate(record.feedback, length: 100) %><% end %>
+              <% if record.is_a?(TeamMember) && record.team %><%= " · #{record.team.name}" %><% end %>
+            </p>
+          </div>
+          <% if record.respond_to?(:is_demo?) && record.is_demo? %><span class="wd-status">Demo</span><% end %>
+          <% if record_status.present? %><span class="wd-status"><%= record_status.humanize %></span><% end %>
+          <% if detail_path %><%= link_to "View", detail_path, class: "wd-button wd-button--small wd-button--secondary" %><% end %>
+        </article>
+      <% end %>
+    </div>
+    <div class="wd-pagination" aria-label="Record pages">
+      <span aria-live="polite" data-workspace-filter-target="pageLabel"></span>
+      <div><button type="button" class="wd-button wd-button--small wd-button--secondary" data-workspace-filter-target="previous" data-action="workspace-filter#previous" aria-label="Previous page">Previous</button><button type="button" class="wd-button wd-button--small wd-button--secondary" data-workspace-filter-target="next" data-action="workspace-filter#next" aria-label="Next page">Next</button></div>
+    </div>
+  <% else %>
+    <%= render "shared/dashboard_workspaces/empty_state", title: empty_title, description: empty_description, icon: icon %>
+  <% end %>
+</section>

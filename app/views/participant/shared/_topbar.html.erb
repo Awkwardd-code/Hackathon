@@ -1,0 +1,57 @@
+<header class="pd-topbar">
+  <div class="pd-topbar__start">
+    <button class="pd-mobile-menu" type="button" aria-label="Open workspace navigation"
+      aria-expanded="false" data-participant-nav-target="mobileToggle"
+      data-action="participant-nav#open">
+      <span></span><span></span><span></span>
+    </button>
+    <div>
+      <p class="pd-breadcrumb"><%= link_to "Workspace", dashboard_root_path %><span aria-hidden="true">/</span><%= @page_title || "Overview" %></p>
+      <h1 class="pd-topbar__title"><%= @page_title || "Overview" %></h1>
+    </div>
+  </div>
+
+  <div class="pd-topbar__actions">
+    <%= form_with url: dashboard_hackathons_path, method: :get, class: "pd-search", role: "search" do %>
+      <label class="pd-visually-hidden" for="dashboard-search">Search hackathons</label>
+      <span aria-hidden="true">⌕</span>
+      <input id="dashboard-search" name="q" type="search" placeholder="Search hackathons..." value="<%= params[:q] if controller.action_name == "hackathons" %>">
+      <kbd>/</kbd>
+    <% end %>
+
+    <details class="pd-popover">
+      <summary class="pd-icon-button" aria-label="Notifications, <%= @unread_notifications_count.to_i %> unread">
+        <span aria-hidden="true">♧</span>
+        <% if @unread_notifications_count.to_i.positive? %><i><%= @unread_notifications_count %></i><% end %>
+      </summary>
+      <div class="pd-popover__panel pd-notification-popover">
+        <div class="pd-popover__heading"><strong>Notifications</strong><%= link_to "View all", dashboard_notifications_path %></div>
+        <% recent_notifications = Notification.where(user_id: current_user.id).order_by(created_at: :desc).limit(3).to_a %>
+        <% if recent_notifications.empty? %>
+          <p class="pd-muted">You're all caught up.</p>
+        <% else %>
+          <% recent_notifications.each do |notification| %>
+            <%= link_to dashboard_notifications_path, class: "pd-notification-preview #{notification.read? ? "" : "is-unread"}" do %>
+              <strong><%= notification.title %></strong>
+              <span><%= notification.body %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </details>
+
+    <details class="pd-popover pd-profile-menu">
+      <summary class="pd-profile-trigger">
+        <span class="pd-avatar"><%= current_user.full_name.to_s.split.map { |part| part.first }.first(2).join.upcase %></span>
+        <span class="pd-profile-trigger__name"><%= current_user.full_name %></span>
+        <span aria-hidden="true">⌄</span>
+      </summary>
+      <div class="pd-popover__panel">
+        <%= link_to "My profile", dashboard_profile_path %>
+        <%= link_to "Account settings", dashboard_settings_path %>
+        <%= link_to "Security", dashboard_security_path %>
+        <%= button_to "Sign out", authentication_sign_out_path, method: :delete %>
+      </div>
+    </details>
+  </div>
+</header>

@@ -1,0 +1,26 @@
+<aside class="auth-brand" aria-label="About NEXORA">
+  <div class="auth-brand__glow auth-brand__glow--one" aria-hidden="true"></div>
+  <div class="auth-brand__glow auth-brand__glow--two" aria-hidden="true"></div>
+
+  <%= link_to root_path, class: "auth-brand__home", aria: { label: "NEXORA home" } do %>
+    <%= image_tag "nexora-logo.svg", alt: "NEXORA", class: "auth-brand__logo" %>
+  <% end %>
+
+  <div class="auth-brand__content">
+    <p class="auth-eyebrow"><span></span> A community for what comes next</p>
+    <h1>Where ideas become <span>innovation.</span></h1>
+    <p class="auth-brand__intro">Discover opportunities, collaborate with brilliant minds, and build something extraordinary.</p>
+
+    <%= render "authentication/shared/illustration_container" %>
+
+    <p class="auth-brand__caption">
+      <span class="auth-brand__caption-mark" aria-hidden="true">✳</span>
+      Your next big idea is just one step away.
+    </p>
+  </div>
+
+  <div class="auth-brand__bottom">
+    <span>Build boldly. Build together.</span>
+    <span class="auth-brand__bottom-note">NEXORA <span aria-hidden="true">/</span> IDEAS IN MOTION</span>
+  </div>
+</aside>

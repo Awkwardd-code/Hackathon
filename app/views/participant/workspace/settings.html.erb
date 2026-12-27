@@ -1,0 +1,23 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: "Make NEXORA feel like yours.", description: "Update the preferences currently supported by your account." %>
+  <div class="pd-settings-grid">
+    <section class="pd-panel">
+      <h2>Preferences</h2>
+      <%= form_with url: dashboard_settings_path, method: :patch, class: "pd-form" do %>
+        <label>Language<select name="preferred_language"><option value="en" selected>English</option></select><small>English is the only language configured in this app.</small></label>
+        <label>Timezone<select name="timezone"><option value="">Choose your timezone</option><% ActiveSupport::TimeZone.all.each do |zone| %><option value="<%= zone.name %>" <%= "selected" if current_user.timezone == zone.name %>><%= zone.name %></option><% end %></select></label>
+        <fieldset class="pd-settings-options"><legend>Notifications</legend>
+          <% { "email" => "Account emails", "product_updates" => "Product updates", "event_reminders" => "Event reminders" }.each do |key, label| %>
+            <label class="pd-checkbox"><input type="checkbox" name="notification_preferences[<%= key %>]" value="1" <%= "checked" if current_user.notification_preferences[key] %>><span><%= label %></span></label>
+          <% end %>
+        </fieldset>
+        <button class="pd-button" type="submit">Save preferences</button>
+      <% end %>
+    </section>
+    <section class="pd-panel pd-danger-zone">
+      <p class="pd-eyebrow">ACCOUNT CONTROL</p><h2>Deactivate account</h2>
+      <p>Account deactivation and personal-data deletion are not implemented. Your account has not been changed from this page.</p>
+      <%= link_to "Review security options", dashboard_security_path, class: "pd-text-link" %>
+    </section>
+  </div>
+</div>

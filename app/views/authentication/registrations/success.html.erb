@@ -1,0 +1,46 @@
+<% content_for :title, "Welcome to NEXORA | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner auth-panel__inner--success">
+      <div class="auth-success-art" aria-hidden="true">
+        <span class="auth-success-art__ring"></span>
+        <span class="auth-success-art__spark auth-success-art__spark--one">✦</span>
+        <span class="auth-success-art__spark auth-success-art__spark--two">✳</span>
+        <span class="auth-success-art__check">
+          <svg viewBox="0 0 48 48" fill="none"><path d="m12 25 8 8 17-18" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+
+      <% if current_user.account_status == "pending_approval" %>
+        <%= render "authentication/shared/auth_header",
+          eyebrow: "APPLICATION RECEIVED",
+          title: "Your account is under review.",
+          description: "Your email is verified. We'll let you know when your account is approved." %>
+      <% else %>
+        <%= render "authentication/shared/auth_header",
+          eyebrow: "WELCOME TO NEXORA",
+          title: "You're officially part of NEXORA!",
+          description: "Your email is verified and your account is ready." %>
+      <% end %>
+
+      <div class="auth-next-steps">
+        <% if current_user.account_status == "pending_approval" %>
+          <strong>Your organization or judge account will be available after review.</strong>
+        <% else %>
+          <strong>Here's what you can do next:</strong>
+          <ol>
+            <li>Explore current hackathons.</li>
+            <li>Meet collaborators and build a team.</li>
+            <li>Showcase your next big idea.</li>
+          </ol>
+        <% end %>
+      </div>
+      <%= link_to login_path, class: "auth-button auth-button--primary auth-button--link" do %>
+        Continue to NEXORA <span aria-hidden="true">→</span>
+      <% end %>
+      <%= render "authentication/shared/auth_footer" %>
+    </div>
+  </section>
+</div>

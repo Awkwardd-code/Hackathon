@@ -1,0 +1,6 @@
+<div class="pd-empty">
+  <span class="pd-empty__icon" aria-hidden="true"><%= local_assigns.fetch(:icon, "✳") %></span>
+  <h3><%= title %></h3>
+  <p><%= description %></p>
+  <% if local_assigns[:link].present? %><%= link %><% end %>
+</div>

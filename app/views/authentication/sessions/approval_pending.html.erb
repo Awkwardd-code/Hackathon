@@ -1,0 +1,19 @@
+<% content_for :title, "Account approval pending | NEXORA" %>
+<div class="auth-layout">
+  <%= render "authentication/shared/auth_branding" %>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-panel__inner auth-panel__inner--compact">
+      <%= render "authentication/shared/auth_header",
+        eyebrow: "APPLICATION RECEIVED",
+        title: "Your account is under review.",
+        description: "Your email is verified. We'll let you know when your account is approved." %>
+
+      <%= render "authentication/shared/auth_flash" %>
+
+      <%= button_to "Sign out", authentication_sign_out_path, method: :delete,
+        class: "auth-button auth-button--primary" %>
+      <%= render "authentication/shared/auth_footer" %>
+    </div>
+  </section>
+</div>

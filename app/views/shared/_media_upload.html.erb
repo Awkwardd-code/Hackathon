@@ -1,0 +1,12 @@
+<% workspace_preview = local_assigns.fetch(:workspace_preview, false) %>
+<% success_message = local_assigns.fetch(:success_message, "Image uploaded. Save the form to apply it.") %>
+<% accept = local_assigns.fetch(:accept, "image/png,image/jpeg,image/webp") %>
+<% multiple = local_assigns.fetch(:multiple, false) %>
+<% preview_enabled = local_assigns.fetch(:preview, true) %>
+<div class="media-upload" data-controller="media-upload" data-media-upload-purpose-value="<%= purpose %>" data-media-upload-upload-url-value="<%= media_path %>" data-media-upload-success-message-value="<%= success_message %>">
+  <label for="<%= input_id %>"><%= label %></label>
+  <input id="<%= input_id %>" type="file" accept="<%= accept %>" <%= "multiple" if multiple %> data-media-upload-target="input" data-action="change->media-upload#upload">
+  <%= hidden_field_tag field_name, media_id, data: { media_upload_target: "assetId" } %>
+  <p class="media-upload__status" role="status" aria-live="polite" data-media-upload-target="status" <%= "data-workspace-wizard-target=imageNotice" if workspace_preview %>><%= accept.include?("pdf") ? "PDF · 10 MB maximum." : "PNG, JPEG, or WebP · 5 MB maximum." %></p>
+  <% if preview_enabled %><img class="media-upload__preview" src="<%= image_url %>" alt="Selected image preview" <%= "hidden" if image_url.blank? %> data-media-upload-target="preview"<%= " data-workspace-wizard-target=uploadedImage" if workspace_preview %>><% end %>
+</div>

@@ -1,0 +1,4 @@
+<div class="admin-page-header">
+  <div><p class="admin-eyebrow"><%= local_assigns[:eyebrow] || "NEXORA ADMIN" %></p><h1><%= @page_title %></h1><p><%= @page_description %></p></div>
+  <% if local_assigns[:actions] %><div class="admin-page-header__actions"><%= actions %></div><% end %>
+</div>

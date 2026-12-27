@@ -64,6 +64,28 @@
     </div>
   </section>
 
+  <% if @announcements.any? %>
+    <section class="public-announcements" aria-labelledby="public-announcements-title">
+      <div class="news-shell">
+        <p class="news-kicker">From event organizers</p>
+        <h2 id="public-announcements-title">Community announcements</h2>
+        <div class="public-directory__grid">
+          <% @announcements.each do |announcement| %>
+            <article class="public-directory__card">
+              <p class="public-directory__eyebrow"><%= announcement.published_at.to_date.to_fs(:long) %></p>
+              <h3><%= link_to announcement.title, announcement_path(announcement.slug) %></h3>
+              <p><%= announcement.body %></p>
+              <% if announcement.hackathon %>
+                <p>For <%= link_to announcement.hackathon.title, hackathon_path(announcement.hackathon.slug) %></p>
+              <% end %>
+              <%= link_to "Read announcement", announcement_path(announcement.slug), class: "public-directory__link" %>
+            </article>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  <% end %>
+
   <section class="news-listing" id="news-articles" aria-labelledby="news-listing-title">
     <div class="news-shell">
       <h2 class="visually-hidden" id="news-listing-title">Browse community articles</h2>

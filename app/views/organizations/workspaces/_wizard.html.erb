@@ -1,0 +1,113 @@
+<% record = local_assigns.fetch(:hackathon) %>
+<% draft_token = record.client_draft_token.presence || SecureRandom.uuid %>
+<section class="wd-card wd-wizard" data-controller="workspace-wizard">
+  <div class="wd-wizard__intro">
+    <strong>Event setup<% if record.persisted? %> · <%= record.status.humanize %><% end %></strong>
+    <span data-workspace-wizard-target="progressText">Step 1 of 7</span>
+  </div>
+  <div class="wd-progress"><i data-workspace-wizard-target="progress" style="width:14.28%"></i></div>
+  <nav class="wd-stepper" aria-label="Hackathon creation steps">
+    <% ["Basics", "Event", "Registration", "Structure", "Judging", "Prizes", "Preview"].each_with_index do |step, index| %>
+      <button type="button" class="<%= "is-current" if index.zero? %>" data-workspace-wizard-target="stepButton" data-step-index="<%= index %>" data-action="workspace-wizard#goTo"><span><%= index + 1 %></span><%= step %></button>
+    <% end %>
+  </nav>
+  <form data-action="input->workspace-wizard#changed change->workspace-wizard#changed submit->workspace-wizard#submit"
+        data-record-url="<%= record.persisted? ? organization_hackathon_path(record.id) : organization_hackathons_path %>"
+        data-method="<%= record.persisted? ? "PATCH" : "POST" %>"
+        data-preview-url="<%= record.persisted? ? preview_organization_hackathon_path(record.id) : "" %>"
+        data-submit-url="<%= record.persisted? ? submit_organization_hackathon_path(record.id) : "" %>"
+        data-publish-url="<%= record.persisted? ? publish_organization_hackathon_path(record.id) : "" %>"
+        data-draft-token="<%= draft_token %>"
+        data-status="<%= record.status %>" novalidate>
+    <input type="hidden" name="draft_token" value="<%= draft_token %>">
+    <fieldset class="wd-wizard-step" data-workspace-wizard-target="step">
+      <legend>Basic information</legend><p>Introduce your event and help teams understand the opportunity.</p>
+      <label>Hackathon title <input required maxlength="120" name="title" value="<%= record.title %>" placeholder="e.g. Future Cities Hackathon"></label>
+      <label>Short description <textarea required maxlength="240" name="short_description" rows="3" placeholder="What will participants build?"><%= record.short_description %></textarea></label>
+      <label>Detailed description <textarea name="description" maxlength="10000" rows="5" placeholder="Goals, themes, and what participants can expect"><%= record.description %></textarea></label>
+      <div class="wd-form-grid">
+        <label>Category <select name="category"><option value="">Choose a category</option><% ["Climate", "Education", "Fintech", "Health", "Open innovation"].each do |category| %><option <%= "selected" if record.category == category %>><%= category %></option><% end %></select></label>
+        <label>Website URL <input type="url" name="website" value="<%= record.website_url %>" placeholder="https://"></label>
+      </div>
+      <div class="wd-form-grid"><label>Main theme <input name="theme" value="<%= record.theme %>"></label><label>Language <input name="language" value="<%= record.language %>" placeholder="English"></label></div>
+      <label>Tags <input name="tags" value="<%= Array(record.tags).join(", ") %>" placeholder="AI, sustainability, civic tech"></label>
+      <%= render "shared/media_upload", purpose: "hackathon_cover", input_id: "hackathon-cover-upload", field_name: "cover_media_id", media_id: record.cover_media_id, image_url: record.cover_image_url, label: "Cover image", workspace_preview: true, success_message: "Cover image uploaded and ready to preview." %>
+      <%= render "shared/media_upload", purpose: "hackathon_logo", input_id: "hackathon-logo-upload", field_name: "logo_media_id", media_id: record.logo_media_id, image_url: record.logo_image_url, label: "Hackathon logo", success_message: "Logo uploaded and ready to save." %>
+      <%= render "shared/media_upload", purpose: "hackathon_thumbnail", input_id: "hackathon-thumbnail-upload", field_name: "thumbnail_media_id", media_id: record.thumbnail_media_id, image_url: record.thumbnail_image_url, label: "Thumbnail", success_message: "Thumbnail uploaded and ready to save." %>
+    </fieldset>
+    <fieldset class="wd-wizard-step" data-workspace-wizard-target="step" hidden>
+      <legend>Event information</legend><p>Set the format and the dates for your competition.</p>
+      <div class="wd-form-grid">
+        <label>Format <select name="format" data-workspace-wizard-target="modeInput"><% [["Online", "online"], ["In person", "in-person"], ["Hybrid", "hybrid"]].each do |label, value| %><option value="<%= value %>" <%= "selected" if record.mode == value %>><%= label %></option><% end %></select></label>
+        <label>Time zone <input name="timezone" value="<%= record.timezone %>" placeholder="e.g. Asia/Dhaka"></label>
+      </div>
+      <label>Venue <input name="venue" value="<%= record.venue %>" placeholder="Venue name (if applicable)"></label>
+      <div class="wd-form-grid"><label>City <input name="city" value="<%= record.city %>"></label><label>Country <input name="country" value="<%= record.country %>"></label></div>
+      <label>Online event URL <input type="url" name="event_url" value="<%= record.event_url %>" placeholder="https://"></label>
+      <div class="wd-form-grid"><label>Start date <input type="datetime-local" name="starts_at" value="<%= record.starts_at&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label><label>End date <input type="datetime-local" name="ends_at" value="<%= record.ends_at&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label></div>
+    </fieldset>
+    <fieldset class="wd-wizard-step" data-workspace-wizard-target="step" hidden>
+      <legend>Registration settings</legend><p>Configure participation rules for this event.</p>
+      <div class="wd-form-grid"><label>Registration opens <input type="datetime-local" name="registration_opens" value="<%= record.registration_opens_at&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label><label>Registration deadline <input type="datetime-local" name="registration_closes" value="<%= record.registration_closes_at&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label></div>
+      <% participation = record.participation_settings || {} %>
+      <label>Participation <select name="participation"><% [["Teams", "teams"], ["Individuals", "individuals"], ["Teams or individuals", "teams_or_individuals"]].each do |label, value| %><option value="<%= value %>" <%= "selected" if participation["mode"] == value %>><%= label %></option><% end %></select></label>
+      <div class="wd-form-grid"><label>Minimum team size <input type="number" min="1" name="minimum_team_size" value="<%= participation["minimum_team_size"] || 1 %>"></label><label>Maximum team size <input type="number" min="1" name="maximum_team_size" value="<%= participation["maximum_team_size"] || 4 %>"></label></div>
+      <div class="wd-form-grid"><label>Participant limit <input type="number" min="1" name="participant_limit" value="<%= participation["participant_limit"] %>"></label><label>Team limit <input type="number" min="1" name="team_limit" value="<%= participation["team_limit"] %>"></label></div>
+      <label>Eligibility criteria <textarea rows="3" name="eligibility"><%= participation["eligibility"] %></textarea></label>
+      <label>Participant requirements <textarea rows="3" name="requirements"><%= participation["requirements"] %></textarea></label>
+      <label>Registration questions <textarea rows="3" name="registration_questions" placeholder="One question per line"><%= Array(participation["registration_questions"]).join("\n") %></textarea></label>
+      <label>Required documents <textarea rows="2" name="required_documents" placeholder="One document per line"><%= Array(participation["required_documents"]).join("\n") %></textarea></label>
+    </fieldset>
+    <fieldset class="wd-wizard-step" data-workspace-wizard-target="step" hidden>
+      <legend>Competition structure</legend><p>Describe tracks, problem statements, and submission requirements.</p>
+      <% submission = record.submission_settings || {} %>
+      <label>Competition tracks <textarea rows="3" name="tracks" placeholder="One track per line"><%= Array(submission["tracks"]).join("\n") %></textarea></label>
+      <label>Problem statements <textarea rows="4" name="problems" placeholder="Outline challenges participants can solve"><%= submission["problems"] %></textarea></label>
+      <label>Submission requirements <textarea rows="3" name="submission_requirements" placeholder="Demo, repository, presentation, and more"><%= submission["requirements"] %></textarea></label>
+      <div class="wd-form-grid"><label>Submission deadline <input type="datetime-local" name="submission_deadline" value="<%= record.submission_deadline&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label><label>Permitted file types <input name="file_types" value="<%= Array(submission["file_types"]).join(", ") %>" placeholder="PDF, ZIP"></label></div>
+      <label class="wd-check-row"><input type="checkbox" name="repository_required" value="1" <%= "checked" if submission["repository_required"] %>> Require a source repository</label>
+      <label class="wd-check-row"><input type="checkbox" name="demo_required" value="1" <%= "checked" if submission["demo_required"] %>> Require a live demo</label>
+    </fieldset>
+    <fieldset class="wd-wizard-step" data-workspace-wizard-target="step" hidden>
+      <legend>Judging configuration</legend><p>Configure judging dates, scoring criteria and feedback visibility.</p>
+      <% judging = record.judging_settings || {} %>
+      <div class="wd-form-grid"><label>Judging starts <input type="datetime-local" name="judging_starts" value="<%= record.judging_starts_at&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label><label>Judging deadline <input type="datetime-local" name="judging_deadline" value="<%= record.judging_deadline&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label></div>
+      <label>Results announcement <input type="datetime-local" name="results_at" value="<%= record.results_at&.in_time_zone&.strftime("%Y-%m-%dT%H:%M") %>"></label>
+      <label>Evaluation criteria <textarea rows="4" name="criteria" placeholder="One criterion per line; optionally include weight, e.g. Impact: 40"><%= Array(judging["criteria"]).map { |criterion| [criterion["name"], criterion["weight"]].compact.join(": ") }.join("\n") %></textarea></label>
+      <label>Judge instructions <textarea rows="3" name="judge_instructions"><%= judging["instructions"] %></textarea></label>
+      <div class="wd-form-grid"><label>Number of judges <input type="number" min="1" name="judge_count" value="<%= judging["judge_count"] %>"></label><label>Results visibility <select name="results_visibility"><option value="private" <%= "selected" if judging["results_visibility"] == "private" %>>Private until published</option><option value="public" <%= "selected" if judging["results_visibility"] == "public" %>>Public</option></select></label></div>
+      <label class="wd-check-row"><input type="hidden" name="feedback_visibility" value="0"><input type="checkbox" name="feedback_visibility" value="1" <%= "checked" if judging["feedback_visibility"] %>> Share feedback with participants</label>
+    </fieldset>
+    <fieldset class="wd-wizard-step" data-workspace-wizard-target="step" hidden>
+      <legend>Prizes and benefits</legend><p>Tell participants about awards, sponsors, and other benefits.</p>
+      <% awards = Array(record.awards).index_by { |award| award["place"].to_s.downcase } %>
+      <div class="wd-form-grid"><label>First place <input name="first_prize" value="<%= awards.dig("first", "title") %>"></label><label>Second place <input name="second_prize" value="<%= awards.dig("second", "title") %>"></label></div>
+      <div class="wd-form-grid"><label>Third place <input name="third_prize" value="<%= awards.dig("third", "title") %>"></label><label>Other awards <input name="other_awards" value="<%= awards.dig("other awards", "title") %>"></label></div>
+      <div class="wd-form-grid"><label>Currency <input name="currency" value="<%= record.additional_information&.[]("currency") || "USD" %>"></label><label>Sponsors and partners <input name="sponsors" value="<%= Array(record.sponsors).map { |item| item["name"] }.join(", ") %>" placeholder="Comma-separated sponsor names"></label></div>
+      <label>Mentors and speakers <textarea rows="2" name="mentors_speakers"><%= record.additional_information&.[]("mentors_speakers") %></textarea></label>
+      <label>FAQs <textarea rows="3" name="faqs" placeholder="One question and answer per line, separated by |"><%= Array(record.faqs).map { |item| "#{item["question"]} | #{item["answer"]}" }.join("\n") %></textarea></label>
+      <label>Additional benefits <textarea rows="3" name="benefits"><%= record.additional_information&.[]("benefits") %></textarea></label>
+      <label>Terms and conditions <textarea rows="3" name="terms"><%= record.additional_information&.[]("terms") %></textarea></label>
+    </fieldset>
+    <fieldset class="wd-wizard-step" data-workspace-wizard-target="step" hidden>
+      <legend>Review your event</legend><p>Your preview uses the same public presentation as the event listing.</p>
+      <div class="wd-public-preview"><%= render "public/hackathons/event_card", preview: true, event: { id: record.slug.presence || "preview", title: record.title.presence || "Your event title", organizer: organization&.name || "Your organization", mode: record.mode.presence || "online", status: "closed", date: [record.starts_at, record.ends_at].compact.map { |time| time.to_date.to_fs(:long) }.join(" – ").presence || "Dates to be announced", topic: Array(record.tags), image: record.cover_image_url.presence || "home/team-planning.jpg", description: record.short_description.presence || "Your short description will appear here." } %></div>
+      <% if record.persisted? %><p><%= link_to "Open full preview", preview_organization_hackathon_path(record.id), class: "wd-text-link", target: "_blank", rel: "noopener" %></p><% end %>
+      <p>Slug: <strong data-workspace-wizard-target="slug"><%= record.slug.presence || "Suggested when saved" %></strong></p>
+      <% if record.status == "approved" %><p>This event is approved. Publishing will make it visible to everyone.</p><% elsif record.status == "pending_approval" %><p>This event is awaiting administrator review.</p><% end %>
+    </fieldset>
+    <p class="wd-form-error" role="alert" data-workspace-wizard-target="error" hidden></p>
+    <p class="wd-form-note" role="status" data-workspace-wizard-target="notice">Changes are saved automatically as a private draft.</p>
+    <div class="wd-wizard__actions">
+      <button class="wd-button wd-button--secondary" type="button" data-workspace-wizard-target="back" data-action="workspace-wizard#back" disabled>Previous</button>
+      <button class="wd-button wd-button--secondary" type="button" data-action="workspace-wizard#saveDraft">Save draft</button>
+      <button class="wd-button wd-button--primary" type="button" data-workspace-wizard-target="next" data-action="workspace-wizard#next">Next step</button>
+      <button class="wd-button wd-button--secondary" type="button" data-action="workspace-wizard#preview">Preview</button>
+      <% if record.status == "approved" %>
+        <button class="wd-button wd-button--primary" type="button" data-action="workspace-wizard#publish">Publish</button>
+      <% elsif %w[draft changes_requested].include?(record.status) %>
+        <button class="wd-button wd-button--primary" type="button" data-action="workspace-wizard#submitForApproval">Submit for approval</button>
+      <% end %>
+    </div>
+  </form>
+</section>

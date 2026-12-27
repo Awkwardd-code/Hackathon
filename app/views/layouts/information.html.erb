@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= @page_title.present? ? "#{@page_title} | NEXORA" : "NEXORA — Information" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0e1822">
+    <meta name="description" content="<%= @meta_description %>">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NEXORA">
+    <meta property="og:title" content="<%= @page_title %>">
+    <meta property="og:description" content="<%= @meta_description %>">
+    <meta property="og:url" content="<%= @canonical_url %>">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="<%= @page_title %>">
+    <meta name="twitter:description" content="<%= @meta_description %>">
+    <% if @canonical_url.present? %><link rel="canonical" href="<%= @canonical_url %>"><% end %>
+    <% if @noindex %><meta name="robots" content="noindex,follow"><% end %>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <%= favicon_link_tag "nexora-logo.svg", type: "image/svg+xml" %>
+    <%= stylesheet_link_tag "application", "information", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="information-body">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <%= render "shared/header" %>
+    <main class="site-main" id="main-content">
+      <%= yield %>
+    </main>
+    <%= render "shared/footer" %>
+  </body>
+</html>

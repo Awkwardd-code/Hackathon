@@ -1,24 +1,31 @@
-<article class="hackathon-card" data-hackathon-filter-target="event" data-status="<%= event[:status] %>" data-mode="<%= event[:mode] %>" data-topics="<%= event[:topic].join('|').downcase %>" data-search="<%= [event[:title], event[:organizer], event[:topic].join(' ')].join(' ').downcase %>">
-  <%= link_to hackathon_path(event[:id]), class: "hackathon-card__poster", aria: { label: "View #{event[:title]}" } do %>
-    <%= image_tag event[:image], alt: "", loading: "lazy" %>
+<% preview = local_assigns.fetch(:preview, false) %>
+<% status_label = { "open" => "Registration open", "soon" => "Opening soon", "past" => "Ended", "closed" => "Registration closed" }.fetch(event[:status], "Registration details coming soon") %>
+<article class="hackathon-card<%= " hackathon-card--preview" if preview %>" data-hackathon-filter-target="event" data-status="<%= event[:status] %>" data-mode="<%= event[:mode] %>" data-topics="<%= event[:topic].join('|').downcase %>" data-search="<%= [event[:title], event[:organizer], event[:topic].join(' ')].join(' ').downcase %>">
+  <%= content_tag(preview ? :div : :a, class: "hackathon-card__poster", href: (hackathon_path(event[:id]) unless preview), role: ("img" if preview), aria: { label: "#{preview ? "Preview" : "View"} #{event[:title]}" }) do %>
+    <%= image_tag event[:image], alt: "", loading: "lazy", data: (preview ? { workspace_wizard_target: "previewImage" } : {}) %>
     <span class="hackathon-card__poster-shade"></span>
     <span class="hackathon-card__poster-brand"><span class="hackathon-card__brand-mark">N</span> NEXORA <span>·</span> COMMUNITY</span>
-    <span class="hackathon-card__poster-title"><%= event[:title] %></span>
-    <span class="hackathon-card__poster-date"><%= event[:date] %></span>
+    <span class="hackathon-card__poster-title" <%= "data-workspace-wizard-target=previewTitle" if preview %>><%= event[:title] %></span>
+    <span class="hackathon-card__poster-date" <%= "data-workspace-wizard-target=previewDate" if preview %>><%= event[:date] %></span>
   <% end %>
   <div class="hackathon-card__body">
     <div class="hackathon-card__meta">
-      <span><%= event[:mode] == "online" ? "Virtual" : "In person" %></span>
-      <span class="hackathon-card__status hackathon-card__status--<%= event[:status] %>"><i></i><%= { "open" => "Registration open", "soon" => "Opening soon", "past" => "Ended" }.fetch(event[:status]) %></span>
+      <span data-workspace-wizard-target="<%= "previewMode" if preview %>"><%= { "online" => "Virtual", "hybrid" => "Hybrid" }.fetch(event[:mode], "In person") %></span>
+      <span class="hackathon-card__status hackathon-card__status--<%= event[:status] %>"><i></i><%= status_label %></span>
     </div>
-    <h3><%= link_to event[:title], hackathon_path(event[:id]) %></h3>
+    <h3 <%= "data-workspace-wizard-target=previewTitle" if preview %>><%= preview ? event[:title] : link_to(event[:title], hackathon_path(event[:id])) %></h3>
     <p class="hackathon-card__organizer"><%= event[:organizer] %></p>
-    <p class="hackathon-card__date"><span aria-hidden="true">◷</span><%= event[:date] %></p>
-    <div class="hackathon-card__topics">
+    <p class="hackathon-card__date"><span aria-hidden="true">◷</span><span <%= "data-workspace-wizard-target=previewDate" if preview %>><%= event[:date] %></span></p>
+    <% if event[:description].present? %><p class="hackathon-card__description" <%= "data-workspace-wizard-target=previewDescription" if preview %>><%= event[:description] %></p><% end %>
+    <div class="hackathon-card__topics" <%= "data-workspace-wizard-target=previewTopics" if preview %>>
       <% event[:topic].each do |topic| %>
         <span><%= topic %></span>
       <% end %>
     </div>
-    <%= link_to "View event", hackathon_path(event[:id]), class: "hackathon-card__link" %>
+    <% if preview %>
+      <span class="hackathon-card__link">Public event page preview</span>
+    <% else %>
+      <%= link_to "View event", hackathon_path(event[:id]), class: "hackathon-card__link" %>
+    <% end %>
   </div>
 </article>

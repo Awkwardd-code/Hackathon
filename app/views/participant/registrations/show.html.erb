@@ -1,0 +1,16 @@
+<div class="pd-content">
+  <%= render "participant/shared/page_header", title: @hackathon.title, description: "Your saved registration and event participation details." %>
+  <section class="pd-panel">
+    <p><span class="pd-pill"><%= @registration.status.to_s.titleize %></span></p>
+    <p><strong>Participation:</strong> <%= @registration.participation_type.to_s.titleize %></p>
+    <% if @registration.team %><p><strong>Team:</strong> <%= link_to @registration.team.name, participant_team_path(@registration.team) %></p><% end %>
+    <p><strong>Registered:</strong> <%= @registration.created_at&.to_fs(:long) || "Recently" %></p>
+    <% if @registration.answers.present? %>
+      <h2>Your answers</h2>
+      <dl class="pd-detail-list"><% @registration.answers.each do |question, answer| %><div><dt><%= question %></dt><dd><%= answer %></dd></div><% end %></dl>
+    <% end %>
+    <% if %w[pending confirmed waitlisted].include?(@registration.status) %>
+      <%= button_to "Withdraw registration", participant_registration_path(@registration), method: :delete, class: "pd-button pd-button--secondary", form: { data: { turbo_confirm: "Withdraw this registration?" } } %>
+    <% end %>
+  </section>
+</div>
