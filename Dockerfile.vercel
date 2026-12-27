@@ -30,7 +30,9 @@ RUN bundle install
 
 COPY . .
 RUN chmod +x bin/* && \
-    SECRET_KEY_BASE_DUMMY=1 MONGODB_URI="${MONGODB_URI:-mongodb://127.0.0.1:27017/nexora_build}" \
+    SECRET_KEY_BASE_DUMMY=1 \
+    MONGODB_URI="mongodb+srv://build:build@build.invalid/nexora_build" \
+    APP_BASE_URL="https://nexora.invalid" \
     ./bin/rails assets:precompile
 
 FROM base
@@ -45,4 +47,4 @@ USER 1000:1000
 WORKDIR /rails
 
 EXPOSE 3000
-CMD ["sh", "-c", "exec bundle exec puma -C config/puma.rb -e production"]
+CMD ["bundle", "exec", "puma", "-C", "config/puma.rb", "-e", "production"]

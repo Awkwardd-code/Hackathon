@@ -57,7 +57,10 @@ RUN chmod +x bin/* && \
     sed -i 's/ruby\.exe$/ruby/' bin/*
 
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
-RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+RUN SECRET_KEY_BASE_DUMMY=1 \
+    MONGODB_URI="mongodb+srv://build:build@build.invalid/nexora_build" \
+    APP_BASE_URL="https://nexora.invalid" \
+    ./bin/rails assets:precompile
 
 
 
@@ -77,6 +80,7 @@ COPY --chown=rails:rails --from=build /rails /rails
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
-# Start server via Thruster by default, this can be overwritten at runtime
-EXPOSE 80
-CMD ["./bin/thrust", "./bin/rails", "server"]
+# Vercel/container runtimes supply PORT. Puma's config/puma.rb uses PORT
+# and otherwise falls back to 3000.
+EXPOSE 3000
+CMD ["bundle", "exec", "puma", "-C", "config/puma.rb", "-e", "production"]

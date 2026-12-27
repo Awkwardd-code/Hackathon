@@ -2,7 +2,9 @@
 
 NEXORA is a Rails monolith. It should be deployed to Vercel with the Container Runtime using [Dockerfile.vercel](Dockerfile.vercel), not as an ordinary Ruby Function or `api/index.rb` application.
 
-The repository's `vercel.json` selects `Dockerfile.vercel` for Vercel's Docker container build. Container Runtime is a beta Vercel feature and must be enabled for the project/account before deployment.
+Vercel Container Runtime is a beta feature and must be enabled for the project/account. Select the Container runtime and Dockerfile in the Vercel project settings rather than configuring `@vercel/docker` in `vercel.json` (that builder is not currently installable through this Vercel CLI).
+
+The repository includes both `Dockerfile` and `Dockerfile.vercel`. Configure the project to use `Dockerfile` when the dashboard/runtime supports automatic Dockerfile detection; `Dockerfile.vercel` can be selected explicitly if the project provides a Dockerfile override.
 
 ## Required environment
 
