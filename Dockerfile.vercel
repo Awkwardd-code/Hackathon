@@ -30,6 +30,8 @@ RUN bundle install
 
 COPY . .
 RUN chmod +x bin/* && \
+    sed -i "s/\r$//g" bin/* && \
+    sed -i 's/ruby\.exe$/ruby/' bin/* && \
     SECRET_KEY_BASE_DUMMY=1 \
     MONGODB_URI="mongodb+srv://build:build@build.invalid/nexora_build" \
     APP_BASE_URL="https://nexora.invalid" \
